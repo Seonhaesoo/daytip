@@ -244,7 +244,7 @@ const analytics = PROD ? `<script async src="https://www.googletagmanager.com/gt
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GTAG_ID}');</script>` : '';   /* 애드센스 코드는 2026-11-25 뺐다(승인 전이라 수익 0) - 다시 신청할 때 넣는다 */
 /* 2026-11-29 쿠팡 파트너스(다른 첩 사이트와 같은 다이나믹 배너 1019568, subId daytip) — 본문 끝에 한 번 + 조금 내리면 아래에서 올라오는 닫을 수 있는 띠(/js/cp-stick.js).
  * 화면을 가리는 팝업은 쓰지 않는다. 소개·문의·개인정보·404·관리 페이지와 테스트 주소 빌드에는 넣지 않는다 */
-const DYN_BANNER = `<aside class="cp-dyn"><p class="cp-h">쿠팡 추천 상품</p><div class="cp-dyn-slot"><script src="https://ads-partners.coupang.com/g.js"></script><script>(function(){var s=document.currentScript,w=Math.min(680,Math.max(280,(s.parentNode&&s.parentNode.clientWidth)||680));new PartnersCoupang.G({"id":1019568,"trackingCode":"AF3659962","subId":"daytip","template":"carousel","width":String(w),"height":"200"});})();</script></div><p class="cp-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></aside>`;
+const DYN_BANNER = `<aside class="cp-dyn"><p class="cp-h">쿠팡 추천 상품</p><div class="cp-dyn-slot"><script src="https://ads-partners.coupang.com/g.js"></script><script>(function(){var s=document.currentScript,w=Math.min(680,Math.max(280,(s.parentNode&&s.parentNode.clientWidth)||680));new PartnersCoupang.G({"id":1019568,"trackingCode":"AF3659962","subId":"daytipkr","template":"carousel","width":String(w),"height":"200"});})();</script></div><p class="cp-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></aside>`;
 const noCoupang = (p) => /^\/(about|contact|privacy-policy|admin)\/|^\/404\.html$/.test(p);
 const lifeCatObjs = LIFE_CATS.map((id) => catById.get(id)).filter((c) => c && postsByCat.get(c.id).length);
 
@@ -298,7 +298,7 @@ ${PROD && ads && !noCoupang(p) ? DYN_BANNER : ''}
 </div></footer>
 ${js ? `<script>${STUDY_JS}</script>` : ''}
 ${extraFoot}
-${PROD && ads && !noCoupang(p) ? `<script src="${url('/js/cp-stick.js')}" data-sub="daytip" defer></script>` : ''}
+${PROD && ads && !noCoupang(p) ? `<script src="${url('/js/cp-stick.js')}" data-sub="daytipkr" defer></script>` : ''}
 </body>
 </html>`;
 }
