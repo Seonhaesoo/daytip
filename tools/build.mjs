@@ -33,6 +33,7 @@ import { hanjaPage, HANJA } from './hanja-page.mjs';
 import { cheonjamunPage, CJ_DATA } from './cheonjamun-page.mjs';
 import { proverbsPage, PROVERB_QUIZ } from './proverbs-page.mjs';
 import { numTablePage, numQuiz } from './numtable-page.mjs';
+import { visitJapanPage, chinaVisaPage, checklistPage } from './travel-prep.mjs';
 import { idiomsPage, IDIOM_QUIZ } from './idioms-page.mjs';
 import { idiomQuizPage, IQ_DATA } from './idiomquiz-page.mjs';
 import { koreanGreetingsPage } from './korean-greetings.mjs';
@@ -425,7 +426,7 @@ for (const p of posts) {
   const travel = p.categories.includes(TRAVEL_CAT);
   if (travel) {
     content = addSayButtons(content, text(p.title));
-    bottom = `<p class="note">다른 상황에서 쓰는 말은 <a href="${url('/travel-phrases/')}">여행 회화 모음</a>에 있어요.</p>`;
+    bottom = `<p class="note">다른 상황에서 쓰는 말은 <a href="${url('/travel-phrases/')}">여행 회화 모음</a>에 있어요.</p><p class="note">떠나기 전에: ${TRAVEL_PHRASES.find((L) => L.groups.some(([, l]) => l.some((x) => x[0] === p.slug)))?.lang === 'zh' ? `<a href="${url('/china-visa-free/')}">중국 무비자와 입국카드</a> · <a href="${url('/travel-checklist/')}#c">중국 여행 준비물</a>` : `<a href="${url('/visit-japan-web/')}">비짓재팬웹 작성 방법</a> · <a href="${url('/travel-checklist/')}">일본 여행 준비물</a>`}</p>`;
   }
   if (info) {
     const L = LANGS[lang];
@@ -655,7 +656,7 @@ listing({ base: `/author/${AUTHOR_SLUG}/`, items: posts, title: `${users[0]?.nam
   const langs = TRAVEL_PHRASES.map((L) => ({ ...L, groups: L.groups.map(([name, items]) => [name, items.filter(([slug]) => live.has(slug))]).filter(([, items]) => items.length) })).filter((L) => L.groups.length);   /* 아직 공개 전인 글은 공개된 뒤 빌드부터 나온다 */
   const body = `<article class="hub"><p class="crumb"><a href="${url('/')}">홈</a><span>›</span><a href="${url(catPath(catById.get(TRAVEL_CAT)))}">여행 회화</a><span>›</span>상황별 모음</p><h1 class="title">여행 일본어·중국어 회화 모음</h1>
 <p class="lead">지금 필요한 상황을 골라 보세요. 글마다 한글로 적은 소리나 병음, 뜻이 표로 있어요.</p>
-<nav class="hub-tools" aria-label="언어">${langs.map((L) => `<a href="#${L.lang}">${L.name}</a>`).join('')}</nav>
+<nav class="hub-tools" aria-label="언어와 여행 준비">${langs.map((L) => `<a href="#${L.lang}">${L.name}</a>`).join('')}<a href="${url('/visit-japan-web/')}">비짓재팬웹</a><a href="${url('/china-visa-free/')}">중국 무비자</a><a href="${url('/travel-checklist/')}">준비물</a></nav>
 ${langs.map((L) => `<h2 class="phr-lang" id="${L.lang}">${langTag(L.lang, L.name)}</h2>${L.groups.map(([name, items]) => `<section><h2>${name}</h2><ul class="phr">${items.map(([slug, label, desc]) => { shown.push(live.get(slug)); return `<li><a href="${url(`/${slug}/`)}"><b>${esc(label)}</b><span>${esc(desc)}</span></a></li>`; }).join('')}</ul></section>`).join('')}`).join('')}
 </article>`;
   const description = '일본과 중국 여행에서 쓰는 말을 교통·숙소·식당·쇼핑 상황별로 모았어요. 읽는 법과 뜻을 표로 볼 수 있어요.';
@@ -918,6 +919,7 @@ ${soundLessons.length ? `<h2>발음 수업</h2><ul class="chart-links">${soundLe
   put(cheonjamunPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(CJ_DATA)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script><script>${src('kanasheet.js')}</script>`);
   put(proverbsPage({ ...C, playBtn }), `<script type="application/json" id="kq-data">${JSON.stringify(PROVERB_QUIZ)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script>`);
   for (const l of ['ja', 'zh']) put(numTablePage(l, C), `<script type="application/json" id="kq-data">${JSON.stringify(numQuiz(l))}</script><script>${src('kanaquiz.js')}</script>`);
+  for (const f of [visitJapanPage, chinaVisaPage, checklistPage]) put(f({ ...C, playBtn }), `<script>${src('travelprep.js')}</script>`);
   put(idiomsPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(IDIOM_QUIZ)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script>`);
   put(idiomQuizPage(C), `<script type="application/json" id="iq-data">${JSON.stringify(IQ_DATA)}</script><script>${src('idiomquiz.js')}</script>`);
   put(koreanGreetingsPage(C), `<script>${src('phrases.js')}</script><script>${src('kogreet.js')}</script>`);
