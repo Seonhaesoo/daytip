@@ -105,6 +105,13 @@ const attrJson = (v) => JSON.stringify(v).replace(/&/g, '&amp;').replace(/"/g, '
 
 /* 분류 — 워드프레스 경로(/category/study/chinese/)와 하위 분류 포함 글 수 */
 const catById = new Map(categories.map((c) => [c.id, c]));
+/* 2026-12-27 생활·명절 분류에 들어간 일본·중국 이야기를 읽을거리(27 일본·28 중국)로 옮긴다 — 생활정보는 구글에서 빼 두어 같이 빠져 있었다. 제목에 일본·중국이 있으면 저절로, 없는 글은 아래에 적는다 */
+const TO_WORLD = { 'fukubukuro-meaning-origin-1907': 27, 'osechi-ryori-origin-history': 27, 'real-wasabi-vs-tube-wasabi': 27, 'wangin-baekje-japan-textbook': 27, 'confucius-did-not-found-confucianism': 28, 'labazhou-eight-ingredients-labajie': 28 };
+for (const p of [...posts, ...futurePosts]) {
+  if (!p.categories.some((id) => id === 21 || id === 22) || p.categories.some((id) => [26, 27, 28].includes(id))) continue;
+  const m = /(?:^|\s)(일본|중국)(?=\s)/.exec(text(p.title)), to = TO_WORLD[p.slug] || (m && (m[1] === '일본' ? 27 : 28));
+  if (to) { p.categories = [to]; if (process.env.SHOW_MOVED) console.log('읽을거리로', to, p.slug, text(p.title)); }
+}
 const catName = (c) => CAT_LABEL[c.id] || c.name;
 function catPath(c) { const parts = []; for (let x = c; x; x = catById.get(x.parent)) parts.unshift(x.slug); return `/category/${parts.join('/')}/`; }
 function catChain(c) { const out = []; for (let x = c; x; x = catById.get(x.parent)) out.unshift(x); return out; }
@@ -114,6 +121,16 @@ const catPosts = (c) => { const ids = new Set(descendantIds(c)); return posts.fi
 const liveCats = categories.filter((c) => c.slug !== 'uncategorized' && catPosts(c).length);
 const primaryCat = (p) => { const own = p.categories.map((id) => catById.get(id)).filter(Boolean); return own.sort((a, b) => catChain(b).length - catChain(a).length)[0]; };
 const postsByCat = new Map(categories.map((c) => [c.id, catPosts(c)]));
+/* 분류 쪽의 검색용 제목과 설명 */
+const CAT_SEO = {
+  23: ['중국어·일본어 공부 — 왕초보 수업과 여행 회화', '중국어와 일본어를 처음 배우는 사람을 위한 수업 모음이에요. 한글 발음과 원어민 소리를 들으며 하루 한 가지씩 배우고, 복습 문제로 확인해 보세요.'],
+  24: ['왕초보 중국어 공부 — 하루 한 가지 회화 수업', '왕초보 중국어 수업을 최신순으로 모았어요. 병음과 한글 발음을 함께 적고, 문장마다 소리를 들을 수 있어요. 인사, 숫자, 시간부터 차례로 배워 보세요.'],
+  25: ['왕초보 일본어 공부 — 히라가나부터 하루 한 가지', '왕초보 일본어 수업을 최신순으로 모았어요. 히라가나와 가타카나부터 인사, 자기소개, 숫자까지 한글 발음과 소리로 하루 한 가지씩 배워 보세요.'],
+  29: ['일본 여행 일본어·중국 여행 중국어 회화', '공항, 호텔, 식당, 택시, 쇼핑에서 바로 쓰는 일본어와 중국어 문장이에요. 한글 발음을 보고 따라 말하거나, 화면을 그대로 보여 주면 돼요.'],
+  26: ['일본 이야기·중국 이야기 — 음식, 명절, 문화의 유래', '일본과 중국의 음식, 명절, 말, 역사에 얽힌 이야기를 모았어요. 이름은 어디서 왔고 왜 그렇게 하는지, 자료를 찾아 쉽게 풀어 썼어요.'],
+  27: ['일본 이야기 — 일본 음식·명절·문화의 유래', '오세치, 후쿠부쿠로, 모찌, 와사비처럼 일본 음식과 명절, 문화에 얽힌 이야기예요. 이름의 뜻과 유래, 여행 가서 알아 두면 좋은 점을 쉽게 풀었어요.'],
+  28: ['중국 이야기 — 중국 음식·명절·문화의 유래', '춘절 폭죽, 사자춤, 라바죽처럼 중국 음식과 명절, 문화에 얽힌 이야기예요. 이름의 뜻과 유래, 알아 두면 재미있는 점을 쉽게 풀어 썼어요.'],
+};
 const isLife = (p) => p.categories.some((id) => LIFE_CATS.includes(id));
 const isWorld = (p) => { const ids = new Set(descendantIds(catById.get(WORLD_CAT))); return p.categories.some((id) => ids.has(id)); };
 
@@ -249,6 +266,7 @@ function cleanHtml(html, { theme = true } = {}) {
   /* 절대 주소 → 루트 상대(BASE_PATH 포함). 업로드 파일은 public/ 에 있어야 한다 */
   h = h.replace(/https?:\/\/daytip\.kr(\/[^\s"'<>()]*)?/g, (m, p = '/') => { if (p.startsWith('/wp-content/') && !uploadExists(p.split('?')[0])) missingRefs.add(p); return url(p); });
   h = h.replace(/\s+class="wp-image-\d+"/g, '');
+  h = h.replace(/<(\/?)h1(?=[\s>])/g, '<$1h2');   /* 큰 제목은 쪽마다 하나 */
   if (theme) h = restyle(h);
   return h.trim();
 }
@@ -356,14 +374,14 @@ function pager(base, n, total) {
   const at = (i) => (i === 1 ? base : `${base}page/${i}/`);
   return `<nav class="pager" aria-label="페이지"><span>${n > 1 ? `<a href="${url(at(n - 1))}" rel="prev">← 이전</a>` : ''}</span><span class="num">${n} / ${total}</span><span>${n < total ? `<a href="${url(at(n + 1))}" rel="next">다음 →</a>` : ''}</span></nav>`;
 }
-function listing({ base, items, title, intro = '', description, nav = '', noindex = false, googleNoindex = false, lead = '', skipFirst = false }) {
+function listing({ base, items, title, intro = '', description, nav = '', noindex = false, googleNoindex = false, lead = '', skipFirst = false, head = '' }) {
   const total = Math.max(1, Math.ceil(items.length / PER_PAGE));
   for (let n = skipFirst ? 2 : 1; n <= total; n++) {
     const slice = items.slice((n - 1) * PER_PAGE, n * PER_PAGE);
     const p = n === 1 ? base : `${base}page/${n}/`;
     const body = `${n === 1 ? lead : ''}<div class="list-head">${title ? `<h1>${esc(title)}${n > 1 ? ` <small style="font-weight:400;color:var(--dim)">(${n}쪽)</small>` : ''}</h1>` : ''}${n === 1 && intro ? intro : ''}</div><ul class="list">${slice.map(card).join('')}</ul>${pager(base, n, total)}`;
-    write(`${p}index.html`, shell({ path: p, title: title ? (n > 1 ? `${title} ${n}쪽` : title) : site.name, description, body, nav, noindex: noindex || n > 1, googleNoindex }));
-    if (!noindex) sitemap.push({ loc: p, lastmod: slice[0]?.modified > slice[0]?.date ? slice[0].modified : slice[0]?.date, priority: n === 1 ? (base === '/' ? '1.0' : '0.6') : '0.3' });
+    write(`${p}index.html`, shell({ path: p, title: title ? (n > 1 ? `${title} ${n}쪽` : head || title) : site.name, description, body, nav, noindex: noindex || n > 1, googleNoindex }));
+    if (!noindex && n === 1) sitemap.push({ loc: p, lastmod: slice[0]?.modified > slice[0]?.date ? slice[0].modified : slice[0]?.date, priority: n === 1 ? (base === '/' ? '1.0' : '0.6') : '0.3' });
   }
 }
 /* 수업 글 한 편의 "낱말 띠" — 낱말·읽기·뜻과 녹음 단추(녹음이 있을 때만) */
@@ -593,6 +611,7 @@ ${nx ? `<p class="next">다음 수업 ${nx.day}일차는 ${fmtMD(nx.post.date)} 
   const lifeCount = posts.filter(isLife).length;
   const body = `<section class="hero"><h1>일본어·중국어, 찾고 듣고 바로 쓰기</h1><form class="hq js-only" role="search" data-base="${url('/').replace(/\/$/, '')}" hidden><label class="visually-hidden" for="hq">찾기</label><input id="hq" type="search" placeholder="찾기 (예: 감사합니다, 택시, 숫자)" autocomplete="off"><div id="hq-o" aria-live="polite"></div></form></section>
 <a class="season" href="${url('/new-year-greetings/')}"><b>일본어·중국어 새해 인사말</b><span>받는 사람만 고르면 돼요. 듣고, 복사하고, 카드로 보내기</span></a>
+<nav class="season-l" aria-label="새해 읽을거리">${[['/toshikoshi-soba-japan-new-year/', '도시코시소바'], ['/osechi-ryori-origin-history/', '오세치 요리'], ['/fukubukuro-meaning-origin-1907/', '후쿠부쿠로'], ['/japan-nengajo-mochu-hagaki-history/', '일본 연하장'], ['/holidays/', '2027년 공휴일']].map(([p, t]) => `<a href="${url(p)}">${t}</a>`).join('')}</nav>
 <div class="tgs">${toolGrid({ url, esc })}</div>
 <section class="home-sec"><h2>하루 한 마디 수업</h2><div class="today-grid">${todayCard('ja')}${todayCard('zh')}</div>
 <nav class="rm-home" aria-label="2027 단계별 과정">${['ja', 'zh'].map((l) => `<a class="card" href="${url(COURSE27[l].path)}">${langTag(l)}<b>${esc(COURSE27[l].title)}</b><span>${esc(COURSE27[l].sub)}</span></a>`).join('')}</nav></section>
@@ -611,7 +630,7 @@ for (const c of liveCats) {
   const kids = children(c).filter((k) => postsByCat.get(k.id).length);
   const extra = c.id === WORLD_CAT ? '<p>일본과 중국의 역사·문화·사회 이야기입니다. 수업에서 배운 말이 어떤 곳에서 쓰이는지 배경을 알면 낱말이 오래 남습니다.</p>' : c.id === 23 ? `<p>중국어·일본어 수업은 <a href="${url('/chinese-course/')}">중국어 과정</a>·<a href="${url('/japanese-course/')}">일본어 과정</a> 목차에서 일차순으로 보는 편이 낫습니다. 여기는 최신순 목록입니다.</p>` : (c.id === 24 || c.id === 25) ? `<p>최신순 목록입니다. 일차순 목차와 진도는 <a href="${url(LANGS[c.id === 24 ? 'zh' : 'ja'].hub)}">${catName(c)} 과정</a>에서.</p>` : c.id === TRAVEL_CAT ? `<p>상황별로 골라 보려면 <a href="${url('/travel-phrases/')}">여행 회화 모음</a>이 편해요.</p>` : '';
   const intro = `${c.description ? `<p>${esc(c.description)}</p>` : ''}${extra}${kids.length ? `<div class="subcats">${kids.map((k) => `<a href="${url(catPath(k))}">${esc(catName(k))} ${postsByCat.get(k.id).length}</a>`).join('')}</div>` : ''}`;
-  listing({ base: catPath(c), items: postsByCat.get(c.id), title: catName(c), intro, description: `${catName(c)} — ${site.name}의 ${catName(c)} 글 ${postsByCat.get(c.id).length}편`, nav: navKeyForCat(c), googleNoindex: LIFE_CATS.includes(c.id) || LIFE_CATS.includes(c.parent) });
+  listing({ base: catPath(c), items: postsByCat.get(c.id), title: catName(c), intro, head: CAT_SEO[c.id]?.[0], description: CAT_SEO[c.id]?.[1] || `${catName(c)} — ${site.name}의 ${catName(c)} 글 ${postsByCat.get(c.id).length}편`, nav: navKeyForCat(c), googleNoindex: LIFE_CATS.includes(c.id) || LIFE_CATS.includes(c.parent) });
 }
 for (const t of tags) {
   const items = posts.filter((p) => p.tags.includes(t.id));
