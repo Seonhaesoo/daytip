@@ -1,0 +1,15 @@
+.jcard{padding:16px;margin:0 0 20px}
+.jcard label{display:block;font-weight:700;margin:0 0 6px}
+.jcard input{width:100%;height:54px;padding:0 14px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:22px;font-weight:700}
+.jcard .err{margin:8px 0 0;color:var(--warn);font-size:14px}
+.jk{margin:16px 0 2px;font-size:clamp(28px,9vw,40px);font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.jh{margin:0;color:var(--ink2)}
+.jcard .acts{display:flex;gap:8px;margin:12px 0 0}
+.jcard .play,.jcard .acts .btn{min-height:44px;padding:6px 16px;font-size:15px}
+.ks{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:14px 0 0;padding:0}
+.ks li{min-width:46px;padding:6px 8px;text-align:center;border:1px solid var(--line);border-radius:10px;line-height:1.35}
+.ks b{display:block;font-size:20px}.ks small{color:var(--dim);font-size:13px}
+.jcard .note{margin:12px 0 0;font-size:14px}
+.intro h2{margin:0 0 6px!important}.jk2{margin:0;font-size:20px;font-weight:700;overflow-wrap:anywhere}.intro .play{margin:10px 0 0}
+.jt td b{font-size:18px}.jt td small,.jt th small{color:var(--dim);font-weight:400}.jt .play.say{width:40px;height:40px;margin:-4px -4px -4px 2px;border:0;background:none}
+[hidden]{display:none!important}
