@@ -4,6 +4,7 @@
 import '../src/kanakey.js';
 import '../src/numbers.js';
 import '../src/kanaread.js';
+import { jaSay } from './words-page.mjs';
 
 const JA = [
   ['인사', 'hello', `안녕하세요 (낮)|こんにちは||흔히 「곤니치와」로 적어요
@@ -90,13 +91,13 @@ const ZH = [
   ['인사', 'hello', `안녕하세요|你好|nǐ hǎo|니 하오|
 안녕하세요 (윗사람)|您好|nín hǎo|닌 하오|
 여러분 안녕하세요|大家好|dàjiā hǎo|다자 하오|
-좋은 아침이에요|早上好|zǎoshang hǎo|자오상 하오|친구끼리는 早
+좋은 아침이에요|早上好|zǎoshang hǎo|짜오상 하오|친구끼리는 早
 안녕하세요 (저녁)|晚上好|wǎnshang hǎo|완상 하오|
 잘 자요|晚安|wǎn'ān|완안|
 만나서 반가워요|很高兴认识你|hěn gāoxìng rènshi nǐ|헌 가오싱 런스 니|처음 만났을 때
 오랜만이에요|好久不见|hǎojiǔ bú jiàn|하오주 부 젠|
 잘 지내요?|你好吗？|nǐ hǎo ma|니 하오 마|아는 사이에
-안녕히 가세요|再见|zàijiàn|자이젠|
+안녕히 가세요|再见|zàijiàn|짜이젠|
 내일 봐요|明天见|míngtiān jiàn|밍톈 젠|`],
   ['감사와 사과', 'thanks', `감사합니다|谢谢|xièxie|셰셰|흔히 「씨에씨에」로 적어요
 정말 감사합니다|非常感谢|fēicháng gǎnxiè|페이창 간셰|
@@ -132,14 +133,14 @@ const ZH = [
 얼마예요?|多少钱？|duōshao qián|둬사오 첸|
 너무 비싸요|太贵了|tài guì le|타이 구이 러|
 조금 깎아 주세요|便宜一点吧|piányi yìdiǎn ba|폔이 이뎬 바|
-화장실은 어디예요?|洗手间在哪儿？|xǐshǒujiān zài nǎr|시서우젠 자이 날|
+화장실은 어디예요?|洗手间在哪儿？|xǐshǒujiān zài nǎr|시서우젠 짜이 날|
 이건 뭐예요?|这是什么？|zhè shì shénme|저 스 선머|
-지금 몇 시예요?|现在几点？|xiànzài jǐ diǎn|셴자이 지 뎬|
+지금 몇 시예요?|现在几点？|xiànzài jǐ diǎn|셴짜이 지 뎬|
 이름이 뭐예요?|你叫什么名字？|nǐ jiào shénme míngzi|니 자오 선머 밍쯔|
 저는 한국인이에요|我是韩国人|wǒ shì Hánguórén|워 스 한궈런|`],
   ['못 알아들었을 때', 'again', `못 알아들었어요|我听不懂|wǒ tīng bu dǒng|워 팅 부 둥|
 중국어를 못해요|我不会说中文|wǒ bú huì shuō Zhōngwén|워 부 후이 숴 중원|
-다시 한번 말해 주세요|请再说一遍|qǐng zài shuō yí biàn|칭 자이 숴 이 볜|
+다시 한번 말해 주세요|请再说一遍|qǐng zài shuō yí biàn|칭 짜이 숴 이 볜|
 천천히 말해 주세요|请慢一点说|qǐng màn yìdiǎn shuō|칭 만 이뎬 숴|
 써 주세요|请写下来|qǐng xiě xiàlái|칭 셰 샤라이|종이나 휴대폰을 내밀며
 알겠어요|明白了|míngbai le|밍바이 러|`],
@@ -159,18 +160,18 @@ const ZH = [
 ];
 const rows = (t) => t.split('\n').map((l) => l.split('|'));
 export const phraseData = {
-  ja: JA.map(([name, id, t]) => ({ name, id, list: rows(t).map(([ko, w, kana, note]) => ({ ko, w, read: kana && kana.replace(/ /g, '') !== w ? kana : '', han: globalThis.KanaRead.read(kana || w, {}).ear.replace(/-/g, ''), note: note || '' })) })),
+  ja: JA.map(([name, id, t]) => ({ name, id, list: rows(t).map(([ko, w, kana, note]) => ({ ko, w, read: kana && kana.replace(/ /g, '') !== w ? kana : '', han: jaSay(kana || w, { n: false }), note: note || '' })) })),
   zh: ZH.map(([name, id, t]) => ({ name, id, list: rows(t).map(([ko, w, read, han, note]) => ({ ko, w, read, han, note: note || '' })) })),
 };
 const PAGE = {
   ja: { path: '/japanese-phrases/', name: '일본어', h: 'ja', sp: 'ja-JP', title: '일본어 기본 회화 — 인사말·감사합니다·사랑해·생일 축하, 한글 발음과 듣기',
     desc: '일본어 인사말, 감사합니다, 사랑해, 생일 축하합니다, 화이팅까지. 자주 쓰는 일본어 기본 회화를 한글 발음과 함께 모았어요. 눌러서 듣고 바로 복사하세요.',
     faq: [['「안녕하세요」는 왜 세 가지인가요?', '아침에는 おはようございます, 낮에는 こんにちは, 해가 지면 こんばんは를 씁니다. 대략 오전 10시쯤까지 아침 인사를 하고, 저녁 인사는 어두워지면 씁니다.'], ['「화이팅」은 일본어로 뭐라고 하나요?', 'ファイト라는 말도 있지만 보통은 頑張って(간밧테)라고 합니다. 윗사람에게는 頑張ってください보다 応援しています(응원하고 있어요)가 부드럽습니다.'], ['すみません과 ごめんなさい는 어떻게 다른가요?', 'すみません은 모르는 사람이나 윗사람에게도 쓰는 말이고, 길을 묻거나 점원을 부를 때도 씁니다. ごめんなさい는 가까운 사이에서 잘못을 사과할 때 씁니다.']],
-    more: [['/travel-phrases/#ja', '여행 일본어, 상황별로'], ['/kana/', '히라가나·가타카나 표'], ['/kana-quiz/', '히라가나 퀴즈'], ['/kana-reader/', '일본어 발음 한글로 바꾸기'], ['/numbers/', '일본어 숫자 읽기'], ['/japanese-name/', '내 이름 일본어로'], ['/new-year-greetings/', '일본어 새해 인사말']] },
+    more: [['/travel-phrases/#ja', '여행 일본어, 상황별로'], ['/japanese-words/', '일본어 기초 단어'], ['/japanese-verbs/', '일본어 동사 활용표'], ['/kana/', '히라가나·가타카나 표'], ['/kana-reader/', '일본어 발음 한글로 바꾸기'], ['/numbers/', '일본어 숫자 읽기'], ['/japanese-name/', '내 이름 일본어로'], ['/new-year-greetings/', '일본어 새해 인사말']] },
   zh: { path: '/chinese-phrases/', name: '중국어', h: 'zh-CN', sp: 'zh-CN', title: '중국어 기본 회화 — 인사말·감사합니다·사랑해·생일 축하, 병음과 한글 발음',
     desc: '중국어 인사말, 감사합니다, 사랑해, 생일 축하해요, 화이팅까지. 자주 쓰는 중국어 기본 회화를 병음과 한글 발음으로 모았어요. 눌러서 듣고 바로 복사하세요.',
     faq: [['你好와 您好는 어떻게 다른가요?', '您은 你의 높임말입니다. 나이가 많은 분이나 손님, 처음 만난 거래처에는 您好를 씁니다. 또래나 가게에서는 你好로 충분합니다.'], ['「화이팅」은 중국어로 뭐라고 하나요?', '加油(자유, 흔히 「짜요」)라고 합니다. 원래는 기름을 넣는다는 뜻이라 주유소도 加油站이라고 합니다.'], ['不用谢와 不客气는 둘 다 「천만에요」인가요?', '네, 둘 다 감사 인사에 대한 대답입니다. 아무 때나 쓰기에는 不客气가 가장 무난합니다.']],
-    more: [['/travel-phrases/#zh', '여행 중국어, 상황별로'], ['/pinyin/', '병음·성조표'], ['/numbers/', '중국어 숫자 읽기'], ['/chinese-name/', '내 이름 중국어로'], ['/new-year-greetings/', '중국어 새해 인사말'], ['/vocabulary/chinese/', '중국어 단어장']] },
+    more: [['/travel-phrases/#zh', '여행 중국어, 상황별로'], ['/chinese-words/', '중국어 기초 단어'], ['/pinyin/', '병음·성조표'], ['/numbers/', '중국어 숫자 읽기'], ['/chinese-name/', '내 이름 중국어로'], ['/new-year-greetings/', '중국어 새해 인사말'], ['/vocabulary/chinese/', '중국어 단어장']] },
 };
 export function phrasesPage(lang, { url, abs, esc, publisher }) {
   const P = PAGE[lang], G = phraseData[lang], n = G.reduce((a, g) => a + g.list.length, 0);

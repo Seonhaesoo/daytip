@@ -1,0 +1,23 @@
+/* 일본어 동사 활용표 (/japanese-verbs/) — 규칙은 src/jverb.js. 표도 같은 규칙으로 뽑는다 */
+import '../src/jverb.js';
+export const VERBS = `行く いく 가다|来る くる 오다|帰る かえる 돌아가다|食べる たべる 먹다|飲む のむ 마시다|見る みる 보다|聞く きく 듣다, 묻다|話す はなす 이야기하다|言う いう 말하다|読む よむ 읽다|書く かく 쓰다|買う かう 사다|売る うる 팔다|する する 하다|会う あう 만나다|待つ まつ 기다리다|寝る ねる 자다|起きる おきる 일어나다|乗る のる 타다|降りる おりる 내리다|遊ぶ あそぶ 놀다|働く はたらく 일하다|勉強する べんきょうする 공부하다|習う ならう 배우다|教える おしえる 가르치다|分かる わかる 알다, 이해하다|知る しる 알다|思う おもう 생각하다|作る つくる 만들다|使う つかう 쓰다, 사용하다|入る はいる 들어가다|出る でる 나가다|開ける あける 열다|閉める しめる 닫다|始まる はじまる 시작되다|終わる おわる 끝나다|立つ たつ 서다|座る すわる 앉다|歩く あるく 걷다|走る はしる 달리다|泳ぐ およぐ 헤엄치다|休む やすむ 쉬다|着る きる 입다|脱ぐ ぬぐ 벗다|洗う あらう 씻다|切る きる 자르다|持つ もつ 들다, 가지다|置く おく 놓다|取る とる 집다, 잡다|送る おくる 보내다|もらう もらう 받다|あげる あげる 주다|くれる くれる (나에게) 주다|借りる かりる 빌리다|貸す かす 빌려주다|返す かえす 돌려주다|忘れる わすれる 잊다|覚える おぼえる 외우다|なくす なくす 잃어버리다|探す さがす 찾다|呼ぶ よぶ 부르다|手伝う てつだう 돕다|撮る とる (사진을) 찍다|歌う うたう 노래하다|笑う わらう 웃다|泣く なく 울다|死ぬ しぬ 죽다|住む すむ 살다|できる できる 할 수 있다|ある ある (물건이) 있다|いる いる (사람이) 있다|なる なる 되다|止まる とまる 멈추다|変える かえる 바꾸다|信じる しんじる 믿다|頑張る がんばる 힘내다`.split('|').map((x) => { const [w, k, ...ko] = x.split(' '); return [w, k, ko.join(' ')]; });
+const ga = (w, n) => (globalThis.JVerb.conj(w).rows.find((r) => r[0] === n) || ['', '', '–'])[2];
+export function jverbPage({ url, abs, esc, publisher }) {
+  const P = '/japanese-verbs/', title = '일본어 동사 활용표 — て형·た형·ない형·가능형 바로 변환', description = '일본어 동사를 넣으면 ます형, て형, た형, ない형, 가능형, 수동형, 사역형까지 한 번에 바꿔 줘요. 1·2·3그룹 구별법과 자주 쓰는 동사 활용표도 있어요.';
+  const T = ['정중형', 'て형', 'た형', 'ない형', '가능형'];
+  const faq = [['1그룹과 2그룹은 어떻게 구별하나요?', 'る로 끝나지 않으면 1그룹입니다. る로 끝나고 바로 앞이 い단이나 え단 소리면 2그룹(食べる, 見る), 아니면 1그룹(作る, 乗る)입니다. する와 来る 둘은 3그룹입니다.'], ['2그룹처럼 생긴 1그룹 동사는 무엇이 있나요?', '帰る, 入る, 知る, 走る, 切る, 要る, 減る, 喋る, 滑る, 握る 등입니다. 자주 쓰는 帰る·入る·知る·走る·切る 다섯 개부터 외우면 됩니다.'], ['行く의 て형은 왜 行いて가 아닌가요?', 'く로 끝나는 동사는 いて로 바뀌지만 行く만 예외로 行って가 됩니다.'], ['가능형에서 ら를 빼고 食べれる라고 해도 되나요?', '말할 때는 많이 쓰지만 시험과 글에서는 食べられる가 맞습니다.']];
+  const body = `<article class="jv"><p class="crumb"><a href="${url('/')}">홈</a><span>›</span><a href="${url('/tools/')}">도구</a><span>›</span>일본어 동사 활용</p><h1 class="title">일본어 동사 활용표</h1>
+<p class="lead">동사를 넣거나 아래에서 골라 보세요. 활용형이 한 번에 나와요.</p>
+<div class="card kq-box js-only" id="jv" hidden><label class="visually-hidden" for="jv-q">동사 기본형</label><input id="jv-q" type="text" placeholder="食べる, のむ, iku, 먹다" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="jv-chips">${VERBS.slice(0, 12).map(([w]) => `<button type="button" data-w="${w}" lang="ja">${w}</button>`).join('')}</p><div id="jv-o" aria-live="polite"></div></div>
+<script type="application/json" id="jv-d">${JSON.stringify(VERBS)}</script>
+<h2>그룹 구별하기</h2>
+<div class="tw"><table><thead><tr><th>그룹</th><th>알아보는 법</th><th>보기</th></tr></thead><tbody><tr><th>1그룹</th><td>る로 끝나지 않는 동사, 그리고 る 앞이 あ·う·お단인 동사</td><td lang="ja">書く 飲む 作る</td></tr><tr><th>2그룹</th><td>る 앞이 い단이나 え단인 동사</td><td lang="ja">見る 食べる</td></tr><tr><th>3그룹</th><td>둘뿐</td><td lang="ja">する 来る</td></tr></tbody></table></div>
+<h2>て형 만드는 법</h2>
+<div class="tw"><table><thead><tr><th>끝 글자</th><th>바뀌는 꼴</th><th>보기</th></tr></thead><tbody>${[['う・つ・る', 'って', '買う', '待つ'], ['む・ぶ・ぬ', 'んで', '飲む', '遊ぶ'], ['く', 'いて', '書く', '聞く'], ['ぐ', 'いで', '泳ぐ', '脱ぐ'], ['す', 'して', '話す', '貸す'], ['2그룹 る', 'て', '食べる', '見る'], ['3그룹', 'して・来て', 'する', '来る']].map(([a, b, ...v]) => `<tr><th lang="ja">${a}</th><td lang="ja">${b}</td><td lang="ja">${v.map((x) => `${x} → ${ga(x, 'て형')}`).join('<br>')}</td></tr>`).join('')}</tbody></table></div>
+<p>た형은 て를 た로, で를 だ로 바꾸면 돼요. 예외는 <span lang="ja">行く → 行って</span> 하나예요.</p>
+<h2>자주 쓰는 동사 ${VERBS.length}개</h2>
+<div class="tw jv-big"><table><thead><tr><th>동사</th>${T.map((t) => `<th>${t}</th>`).join('')}</tr></thead><tbody>${VERBS.map(([w, k, ko]) => `<tr><th><b lang="ja">${w}</b>${k !== w ? `<small lang="ja">${k}</small>` : ''}<small>${ko}</small></th>${T.map((t) => `<td lang="ja">${ga(w, t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<h2 id="faq">자주 묻는 것</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>
+<h2>이어서 보기</h2><ul class="chart-links"><li><a href="${url('/japanese-words/')}">일본어 기초 단어</a></li><li><a href="${url('/japanese-phrases/')}">일본어 기본 회화</a></li><li><a href="${url('/japanese-keyboard/')}">일본어 키보드</a></li><li><a href="${url('/kana-reader/')}">일본어 발음 한글로 바꾸기</a></li></ul></article>`;
+  return { path: P, title, description, body, nav: '/tools/', jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: abs(P), inLanguage: 'ko', publisher }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };
+}

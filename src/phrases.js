@@ -11,6 +11,9 @@
     none.hidden = any;
   });
   root.addEventListener('click', function (e) {
+    var hb = e.target.closest('[data-hide]'), cell = e.target.closest('.wd .ko,.wd .rd');
+    if (hb) { var on = hb.getAttribute('aria-pressed') !== 'true'; hb.setAttribute('aria-pressed', on); root.classList.toggle('hide-' + hb.getAttribute('data-hide'), on); Array.prototype.forEach.call(root.querySelectorAll('.show'), function (x) { x.classList.remove('show'); }); return; }
+    if (cell) { cell.classList.toggle('show'); return; }
     var b = e.target.closest('[data-copy]'); if (!b) return;
     var t = b.getAttribute('data-copy'), say = function (s) { b.textContent = s; setTimeout(function () { b.textContent = '복사'; }, 1500); };
     var old = function () { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (x) { ok = false; } a.remove(); say(ok ? '복사했어요' : '복사 못 함'); };
