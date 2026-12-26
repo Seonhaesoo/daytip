@@ -17,6 +17,7 @@ export function jnamePage({ url, abs, esc, publisher }) {
 <div class="card jcard"><label for="jn">이름</label><input id="jn" type="text" autocomplete="off" maxlength="8" value="김민수">
 <p class="err" role="alert" hidden></p>
 <div class="jr"><p class="jk" lang="ja">${ex.kana}</p><p class="jh">일본 사람은 <b>${J.read(ex.kana)}</b> 하고 읽어요</p>
+<button type="button" class="only" data-only>성 없이 이름만 넣었다면 누르세요</button>
 <div class="acts"><button type="button" class="play tts" data-say="${ex.kana}" data-lang="ja-JP">듣기</button><button type="button" class="btn ghost" data-copy>복사</button></div>
 <ol class="ks" aria-label="한 글자씩"></ol></div>
 <p class="note">성과 이름이 잘못 나뉘면 사이를 띄어 주세요. 넣은 이름은 저장하지 않아요.</p></div>

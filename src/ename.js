@@ -12,8 +12,8 @@
   function word(w) { return w.split('').map(rom).join(''); }
   var TWO = ['남궁', '제갈', '선우', '황보', '독고', '사공', '서문', '동방'];
   function split(v) {
-    v = v.trim(); if (!/^[가-힣]+(\s+[가-힣]+)?$/.test(v)) return null;
-    var a = v.split(/\s+/), s, n; if (a.length === 2) { s = a[0]; n = a[1]; } else { s = v.length > 2 && TWO.indexOf(v.slice(0, 2)) >= 0 ? v.slice(0, 2) : v[0]; n = v.slice(s.length); }
+    v = v.trim(); if (!/^[가-힣]+(\s+[가-힣]+)*$/.test(v)) return null;
+    var a = v.split(/\s+/), s, n; if (a.length > 1) { s = a[0]; n = a.slice(1).join(''); } else { s = v.length > 2 && TWO.indexOf(v.slice(0, 2)) >= 0 ? v.slice(0, 2) : v[0]; n = v.slice(s.length); }
     return s.length <= 2 && n && n.length <= 5 ? { s: s, n: n.split('') } : null;
   }
   /* 자리마다 고를 수 있는 적기. 첫째가 표기법대로 */

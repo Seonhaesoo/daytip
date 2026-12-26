@@ -7,7 +7,8 @@
   function row(k, label) { var d = document.createElement('div'), t = document.createElement('b'), w = document.createElement('span'); d.className = 'pr'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', label); t.textContent = k; d.appendChild(t); d.appendChild(w); box.appendChild(d); return w; }
   function redraw(i, j) { draw(); var n = box.querySelectorAll('.pr')[i]; if (n) n.querySelectorAll('button')[j].focus(); }
   function draw() {
-    var v = inp.value.trim(), sp = v ? E.split(v) : null; if (v !== last) { pick = sp ? E.start(sp) : []; last = v; }
+    var v = inp.value.trim(); if (last && /[ㄱ-ㅎㅏ-ㅣ]$/.test(v)) return;                       /* 글자를 치는 중 */
+    var sp = v ? E.split(v) : null; if (v !== last) { pick = sp ? E.start(sp) : []; last = v; }
     var msg = !v ? '이름을 넣어 주세요.' : /[^가-힣\s]/.test(v) ? '한글로만 넣어 주세요.' : !sp ? '성과 이름을 함께 넣어 주세요.' : '';
     err.textContent = msg; err.hidden = !msg; out.hidden = box.hidden = forms.hidden = !!msg; if (msg) return;
     var r = E.make(sp, pick, sep), w = BAD[r.sur] ? r.sur : BAD[r.giv] ? r.giv : '';

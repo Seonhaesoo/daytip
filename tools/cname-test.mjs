@@ -14,7 +14,7 @@ if (process.platform === 'win32') { const hs = all.map((x) => x.h).join(''); con
 /* 3) 한글 소리 — 외래어 표기법 보기 */
 for (const [p, k] of [['xí', '시'], ['zhāng', '장'], ['jiāng', '장'], ['zhèng', '정'], ['quán', '취안'], ['jùn', '쥔'], ['xù', '쉬'], ['xiù', '슈'], ['yán', '옌'], ['liǔ', '류'], ['jiǔ', '주'], ['chén', '천'], ['shì', '스'], ['zhì', '즈'], ['zǐ', '쯔'], ['rì', '르'], ['wáng', '왕'], ['wén', '원'], ['yǔ', '위'], ['yuán', '위안'], ['yún', '윈'], ['xióng', '슝'], ['lǚ', '뤼'], ['xuě', '쉐'], ['huì', '후이'], ['guó', '궈'], ['ér', '얼'], ['nángōng', '난궁'], ['jīn', '진'], ['qián', '첸'], ['xiáng', '샹'], ['sī', '쓰'], ['cāo', '차오'], ['wèi', '웨이'], ['jié', '제'], ['yǒng', '융']]) if (C.ko(p) === k) ok++; else no('소리', p, C.ko(p), '≠', k);
 for (const x of all) if (!C.ko(x.p)) no('소리 없음', x.p);
-for (const [k, w] of [['김민수', '金民秀|Jīn Mínxiù|진민슈'], ['이영애', '李英愛|Lǐ Yīng’ài|리잉아이'], ['남궁민', '南宮民|Nángōng Mín|난궁민'], ['박 지', '朴智|Piáo Zhì|퍄오즈']]) { const r = C.make(C.split(k), []); const s = [r.han, r.py, r.ko].join('|'); if (s === w) ok++; else no(k, s, '≠', w); }
+for (const [k, w] of [['김민수', '金民秀|Jīn Mínxiù|진민슈'], ['이영애', '李英愛|Lǐ Yīng’ài|리잉아이'], ['남궁민', '南宮民|Nángōng Mín|난궁민'], ['박 지', '朴智|Piáo Zhì|퍄오즈'], ['김 민 수', '金民秀|Jīn Mínxiù|진민슈']]) { const r = C.make(C.split(k), []); const s = [r.han, r.py, r.ko].join('|'); if (s === w) ok++; else no(k, s, '≠', w); }
 for (const x of ['', 'Kim', '김', '김 민수아야', '김1']) if (C.split(x)) no('걸러야 함', x);
 for (const [k, l] of [...Object.entries(C.S), ...Object.entries(C.N)]) if (new Set(l.map((x) => x.h)).size !== l.length) no('겹침', k);
 console.log(`중국어 이름: 글자 ${all.length}, ${ok} 맞음, ${bad} 틀림`); process.exit(bad ? 1 : 0);

@@ -27,8 +27,8 @@
   function cap(p) { return p.charAt(0).toUpperCase() + p.slice(1); }
   /* 이름을 성과 글자로 나눈다. 넣을 수 없으면 null */
   function split(v) {
-    v = v.trim(); if (!/^[가-힣]+(\s+[가-힣]+)?$/.test(v)) return null;
-    var a = v.split(/\s+/), s, n; if (a.length === 2) { s = a[0]; n = a[1]; } else { s = S[v.slice(0, 2)] && v.length > 2 && v.slice(0, 2).length === 2 ? v.slice(0, 2) : v[0]; n = v.slice(s.length); }
+    v = v.trim(); if (!/^[가-힣]+(\s+[가-힣]+)*$/.test(v)) return null;
+    var a = v.split(/\s+/), s, n; if (a.length > 1) { s = a[0]; n = a.slice(1).join(''); } else { s = S[v.slice(0, 2)] && v.length > 2 && v.slice(0, 2).length === 2 ? v.slice(0, 2) : v[0]; n = v.slice(s.length); }
     return n && n.length <= 3 ? { s: s, n: n.split('') } : null;
   }
   /* pick: 자리마다 고른 번호 */

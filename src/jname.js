@@ -50,15 +50,16 @@
   }
   var TWO = ['남궁', '황보', '제갈', '사공', '선우', '서문', '독고', '동방'];
   /** '김민수' → { sei, mei, kana } — 띄어 쓰면 그 자리에서 성과 이름을 나눔. 바꿀 수 없으면 null */
-  function split(s) {
+  function split(s, only) {
     s = String(s || '').trim().replace(/\s+/g, ' ');
-    var m = s.split(' '); if (m.length === 2) return m;
-    if (m.length > 2) return null;
+    var m = s.split(' '); if (m.length > 1) return [m[0], m.slice(1).join('')];                 /* 김 민 수 → 김, 민수 */
+    if (only || s.length < 2) return ['', s];
     var two = TWO.indexOf(s.slice(0, 2)) >= 0 && s.length > 2 ? 2 : 1;
-    return s.length < 2 ? ['', s] : [s.slice(0, two), s.slice(two)];
+    return [s.slice(0, two), s.slice(two)];
   }
-  function name(s) {
-    var p = split(s); if (!p || !/^[가-힣]{0,2}$/.test(p[0]) || !/^[가-힣]{1,4}$/.test(p[1])) return null;
+  /** only: 성 없이 이름만 */
+  function name(s, only) {
+    var p = split(s, only); if (!p || !/^[가-힣]{0,2}$/.test(p[0]) || !/^[가-힣]{1,4}$/.test(p[1])) return null;
     var a = p[0] ? word(p[0], false) : '', b = word(p[1], true);
     return { sei: p[0], mei: p[1], a: a, b: b, kana: a ? a + '・' + b : b };
   }

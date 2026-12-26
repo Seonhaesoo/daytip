@@ -2,7 +2,8 @@
   var root = document.querySelector('.cn'), C = window.CName; if (!root || !C) return;
   var $ = function (s) { return root.querySelector(s); }, inp = $('#cn'), err = $('.err'), out = $('.jr'), box = $('.pk'), intro = $('.intro'), pick = [], cur = null, last = '';
   function draw() {
-    var v = inp.value.trim(), sp = v ? C.split(v) : null; if (v !== last) { pick = []; last = v; }
+    var v = inp.value.trim(); if (cur && /[ㄱ-ㅎㅏ-ㅣ]$/.test(v)) return;                        /* 글자를 치는 중 */
+    var sp = v ? C.split(v) : null; if (v !== last) { pick = []; last = v; }
     var r = sp && C.make(sp, pick);
     var msg = !v ? '이름을 넣어 주세요.' : /[^가-힣\s]/.test(v) ? '한글로만 넣어 주세요.' : !sp ? '성과 이름을 함께 넣어 주세요. 이름은 세 글자까지예요.' : r.miss.length ? '‘' + r.miss.join('’, ‘') + '’에 맞는 한자가 아직 없어요. 순우리말 이름이라면 아래 설명을 봐 주세요.' : '';
     err.textContent = msg; err.hidden = !msg; out.hidden = box.hidden = intro.hidden = !!msg; if (msg) return;
