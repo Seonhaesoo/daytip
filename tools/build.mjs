@@ -394,6 +394,9 @@ ${info.kind === 'lesson' ? wordStrip(lang, info.parsed.words) : ''}</div>`;
     const nb = inCatOrder.get(p.id) || {};
     nav = nb.older || nb.newer ? `<nav class="pn" aria-label="이전·다음 글">${nb.older ? `<a class="prev" href="${url(`/${nb.older.slug}/`)}"><small>← 이전 글</small>${nb.older.title}</a>` : '<span></span>'}${nb.newer ? `<a class="next" href="${url(`/${nb.newer.slug}/`)}"><small>다음 글 →</small>${nb.newer.title}</a>` : ''}</nav>` : '';
   }
+  /* 숫자·가격·시간·날짜·나이·세는 말 글에서 숫자 읽기로 (2026-12-26) */
+  if (/(numbers|price-money|ikura-yen|what-time|weekday-date|time-of-day|measure-words|asking-age|shopping-mai|convenience-store-counter)/.test(p.slug)) bottom += `<p class="note">다른 숫자도 궁금하면 <a href="${url('/numbers/')}">일본어·중국어 숫자 읽기</a>에 넣어 보세요. 소리도 나와요.</p>`;
+  if (/(toshikoshi|new-year|nengajo|spring-festival|chunjie|oshogatsu)/.test(p.slug)) bottom += `<p class="note">새해 인사를 보낼 때는 <a href="${url('/new-year-greetings/')}">일본어·중국어 새해 인사말</a>에서 골라 복사하세요.</p>`;
   const body = `<article>
 <p class="crumb"><a href="${url('/')}">홈</a>${chain.map((x) => `<span>›</span><a href="${url(catPath(x))}">${esc(catName(x))}</a>`).join('')}</p>
 <h1 class="title">${p.title}</h1>
