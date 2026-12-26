@@ -36,7 +36,7 @@ ${sec('item', '개수', '식당에서 "두 개 주세요"는 ふたつ くださ
 ${sec('people', '사람', '', table('people', range(1, 10), '명'))}
 ${sec('age', '나이', '', table('age', [1, 5, 8, 10, 18, 20, 30, 40, 50, 60], '살'))}
 <h2 id="faq">자주 묻는 것</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>
-<h2>같이 보면 좋아요</h2><ul class="chart-links"><li><a href="${url('/travel-phrases/')}">여행 회화 모음</a></li><li><a href="${url('/chinese-day-36-measure-words/')}">중국어 세는 말</a></li><li><a href="${url('/kana/')}">히라가나·가타카나 표</a></li><li><a href="${url('/pinyin/')}">중국어 병음표</a></li></ul></article>`;
+<h2>같이 보면 좋아요</h2><ul class="chart-links"><li><a href="${url('/japanese-era/')}">일본 연호 변환(레이와·헤이세이)</a></li><li><a href="${url('/travel-phrases/')}">여행 회화 모음</a></li><li><a href="${url('/chinese-day-36-measure-words/')}">중국어 세는 말</a></li><li><a href="${url('/kana/')}">히라가나·가타카나 표</a></li><li><a href="${url('/pinyin/')}">중국어 병음표</a></li></ul></article>`;
   const title = '일본어·중국어 숫자 읽기 — 가격, 시간, 날짜, 개수 발음';
   const description = '숫자를 넣으면 일본어와 중국어로 읽는 법이 나와요. 가격·시간·날짜·나이·개수까지 한글 발음, 병음, 소리로 확인하고 듣고 맞히기로 연습하세요.';
   return { path: P, title, description, body, jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: abs(P), inLanguage: 'ko', publisher }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };

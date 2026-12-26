@@ -1,0 +1,4 @@
+.er .f{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px}.er .b .f{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.er label{display:block;font-size:14px;font-weight:700;margin:0}
+.er .f input,.er .f select{display:block;width:100%;height:50px;margin:6px 0 0;padding:0 10px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:700}
+.er .f select:disabled{opacity:.5}.er .jk{font-size:clamp(26px,8vw,36px);margin-top:14px}.er .sub{margin:4px 0 0;font-size:14px;color:var(--dim)}.er .sub:empty{display:none}.er h2.h{margin:0 0 10px;font-size:18px}
+.er .cmp th{white-space:nowrap}.er details{margin:0 0 8px}.er summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}

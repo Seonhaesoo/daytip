@@ -20,6 +20,7 @@ import { numbersPage } from './numbers-page.mjs';
 import { jnamePage } from './jname-page.mjs';
 import { cnamePage } from './cname-page.mjs';
 import { enamePage } from './ename-page.mjs';
+import { eraPage } from './era-page.mjs';
 import { kanakeyPage } from './kanakey-page.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -461,7 +462,7 @@ ${meta.intro ? `<p class="lead">${esc(meta.intro)}</p>` : ''}
 <div class="bar" role="img" aria-label="공개 ${pct}%"><i style="width:${pct}%"></i><i class="me" style="width:0"></i></div>
 <p class="hint"><span>매일 아침 한 편씩 더해집니다.${lessons[lang].length ? ' 공부한 수업은 체크해 두세요 — 이 기기에만 저장됩니다.' : ''}</span>${first ? `<a class="btn sm" href="${url(`/${first.post.slug}/`)}" data-continue="${continueData(lang)}" data-base="${url('/')}">1일차부터 시작하기</a>` : ''}</p>
 </div>
-<nav class="hub-tools" aria-label="공부 도구"><a href="${url(`/vocabulary/${lang === 'zh' ? 'chinese' : 'japanese'}/`)}">${L.name} 단어장 ${vocab.filter((v) => v.lang === lang).length}개</a><a href="${url(lang === 'zh' ? '/pinyin/' : '/kana/')}">${lang === 'zh' ? '병음·성조표' : '히라가나·가타카나표'}</a><a href="${url('/numbers/')}">숫자 읽기</a>${lang === 'ja' ? `<a href="${url('/japanese-name/')}">내 이름 일본어로</a><a href="${url('/japanese-keyboard/')}">일본어 키보드</a>` : `<a href="${url('/chinese-name/')}">내 이름 중국어로</a>`}<a href="${url(catPath(catById.get(lang === 'zh' ? 24 : 25)))}">최신순 글 목록</a>${reviews[lang].length ? `<a href="#reviews">주간 복습 ${reviews[lang].length}편</a>` : ''}</nav>
+<nav class="hub-tools" aria-label="공부 도구"><a href="${url(`/vocabulary/${lang === 'zh' ? 'chinese' : 'japanese'}/`)}">${L.name} 단어장 ${vocab.filter((v) => v.lang === lang).length}개</a><a href="${url(lang === 'zh' ? '/pinyin/' : '/kana/')}">${lang === 'zh' ? '병음·성조표' : '히라가나·가타카나표'}</a><a href="${url('/numbers/')}">숫자 읽기</a>${lang === 'ja' ? `<a href="${url('/japanese-name/')}">내 이름 일본어로</a><a href="${url('/japanese-keyboard/')}">일본어 키보드</a><a href="${url('/japanese-era/')}">일본 연호 변환</a>` : `<a href="${url('/chinese-name/')}">내 이름 중국어로</a>`}<a href="${url(catPath(catById.get(lang === 'zh' ? 24 : 25)))}">최신순 글 목록</a>${reviews[lang].length ? `<a href="#reviews">주간 복습 ${reviews[lang].length}편</a>` : ''}</nav>
 ${sections.map((s) => { const n = s.items.filter((x) => x.kind === 'lesson').length; const planned = s.to && s.from ? s.to - s.from + 1 : null; return `<section>
 <h2>${esc(s.title)}<small>${s.from && s.to && s.title !== '그 밖의 수업' ? `${s.from}~${s.to}일차 · ` : ''}${n}${planned ? `/${planned}` : ''}편</small></h2>
 ${s.desc ? `<p>${esc(s.desc)}</p>` : ''}
@@ -707,6 +708,10 @@ ${kanaLessons.length ? `<li>글자별 자세한 설명은 수업에서: ${kanaLe
   const en = enamePage({ url, abs, esc, publisher });
   write(`${en.path}index.html`, shell({ ...en, js: true, extraHead: `<style>${src('jname.css')}${src('cname.css')}${src('ename.css')}</style>`, extraFoot: `<script>${src('ename.js')}</script><script>${src('ename-ui.js')}</script>` }));
   sitemap.push({ loc: en.path, lastmod: '2026-12-26T20:00:00', priority: '0.8' });
+  /* 일본 연호 변환 (/japanese-era/) */
+  const er = eraPage({ url, abs, esc, publisher });
+  write(`${er.path}index.html`, shell({ ...er, js: true, extraHead: `<style>${src('jname.css')}${src('era.css')}</style>`, extraFoot: `<script>${src('era.js')}</script><script>${src('era-ui.js')}</script>` }));
+  sitemap.push({ loc: er.path, lastmod: '2026-12-26T20:00:00', priority: '0.8' });
   /* 일본어 입력기 (/japanese-keyboard/) */
   const kk = kanakeyPage({ url, abs, esc, publisher });
   write(`${kk.path}index.html`, shell({ ...kk, js: true, extraHead: `<style>${src('kanakey.css')}</style>`, extraFoot: `<script>${src('jname.js')}</script><script>${src('kanakey.js')}</script><script>${src('kanakey-ui.js')}</script>` }));
@@ -894,7 +899,7 @@ write('/.nojekyll', '');
       return `<figure class="adm-chart card"><figcaption>${label}<small>점선 = 가장 많은 날 ${num(max)}${unit}</small></figcaption><div class="plot"><svg viewBox="0 0 ${W * 30} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`최근 30일 ${label} 막대그래프. ${read}. 날짜별 숫자는 아래 표에 있습니다.`)}">${bars}</svg></div><div class="ax"><span>${fmtMD(series[0].date)}</span><span>${fmtMD(series[15].date)}</span><span>${fmtMD(series[29].date)}</span></div><p class="read" data-default="${esc(read)}">${read}</p></figure>`;
     };
     /* 많이 본 페이지 — 주소를 글 제목으로 푼다. dist/ 에 실제로 있는 주소만 링크를 건다(옛 주소·오타 주소는 글자로만) */
-    const titleByPath = new Map([['/', '홈'], ['/vocabulary/', '단어장'], ['/vocabulary/chinese/', '중국어 단어장'], ['/vocabulary/japanese/', '일본어 단어장'], ['/kana/', '히라가나·가타카나 표'], ['/pinyin/', '병음·성조표'], ['/new-year-greetings/', '새해 인사말'], ['/numbers/', '숫자 읽기'], ['/japanese-name/', '내 이름 일본어로'], ['/chinese-name/', '내 이름 중국어로'], ['/english-name/', '영문 이름'], ['/japanese-keyboard/', '일본어 키보드'], ['/life/', '생활정보'], ['/travel-phrases/', '여행 회화 모음'], ['/admin/', '관리 현황'], ['/chinese-course/', '중국어 과정 목차'], ['/japanese-course/', '일본어 과정 목차']]);
+    const titleByPath = new Map([['/', '홈'], ['/vocabulary/', '단어장'], ['/vocabulary/chinese/', '중국어 단어장'], ['/vocabulary/japanese/', '일본어 단어장'], ['/kana/', '히라가나·가타카나 표'], ['/pinyin/', '병음·성조표'], ['/new-year-greetings/', '새해 인사말'], ['/numbers/', '숫자 읽기'], ['/japanese-name/', '내 이름 일본어로'], ['/chinese-name/', '내 이름 중국어로'], ['/english-name/', '영문 이름'], ['/japanese-era/', '일본 연호 변환'], ['/japanese-keyboard/', '일본어 키보드'], ['/life/', '생활정보'], ['/travel-phrases/', '여행 회화 모음'], ['/admin/', '관리 현황'], ['/chinese-course/', '중국어 과정 목차'], ['/japanese-course/', '일본어 과정 목차']]);
     for (const c of liveCats) titleByPath.set(catPath(c), `${catName(c)} 글 목록`);
     for (const p of pages) if (!titleByPath.has(`/${p.slug}/`)) titleByPath.set(`/${p.slug}/`, text(p.title));
     for (const p of posts) titleByPath.set(`/${p.slug}/`, text(p.title));
