@@ -942,7 +942,7 @@ ${soundLessons.length ? `<h2>발음 수업</h2><ul class="chart-links">${soundLe
   const all = kanaList([['base', GOJUON], ['daku', DAKUTEN], ['yoon', YOON]]);
   put(kanaQuizPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(all)}</script><script>${src('kanaquiz.js')}</script>`);
   put(kanaPracticePage({ ...C, base: all.filter((x) => x[3] === 'base') }), `<script>${src('kanasheet.js')}</script>`);
-  const title = '일본어·중국어 도구 모음 — 이름 변환, 히라가나 표, 키보드, 숫자 읽기', description = '한글 이름을 일본어·중국어·영어로 바꾸기, 히라가나 표와 퀴즈, 병음표, 일본어 키보드, 숫자 읽기, 기본 회화까지. 설치 없이 바로 쓰는 도구를 모았어요.';
+  const title = '일본어·중국어 도구 모음 — 이름 변환, 히라가나 표, 퀴즈', description = '한글 이름을 일본어·중국어·영어로 바꾸기, 히라가나 표와 퀴즈, 병음표, 일본어 키보드, 숫자 읽기, 기본 회화까지. 설치 없이 바로 쓰는 도구를 모았어요.';
   put({ path: '/tools/', title, description, nav: '/tools/', body: `<article><p class="crumb"><a href="${url('/')}">홈</a><span>›</span>도구</p><h1 class="title">일본어·중국어 도구</h1><p class="lead">설치 없이 바로 쓰세요.</p><div class="tgs">${toolGrid({ url, esc })}</div></article>`, jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: abs('/tools/'), inLanguage: 'ko', publisher, mainEntity: { '@type': 'ItemList', itemListElement: TOOLS.map(([p, b], i) => ({ '@type': 'ListItem', position: i + 1, url: abs(p), name: b })) } } });
   write('/find.json', JSON.stringify([...TOOLS.map(([p, b, s, , k]) => [b, p, '도구', `${s} ${k}`]), ...posts.map((p) => [text(p.title), `/${p.slug}/`, langOf(p) || lesson27(p) ? '수업' : p.categories.includes(TRAVEL_CAT) ? '회화' : isLife(p) ? '생활' : '글'])]));
 }

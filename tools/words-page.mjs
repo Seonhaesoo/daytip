@@ -80,7 +80,7 @@ const PAGE = {
 export function wordsPage(lang, { url, abs, esc, publisher }) {
   const P = PAGE[lang], G = wordData[lang], n = G.reduce((a, g) => a + g.list.length, 0);
   const li = (x) => `<li data-q="${esc(`${x.ko} ${x.w} ${x.read} ${x.han}`.replace(/\s/g, '').toLowerCase())}"><p class="w" lang="${P.h}">${esc(x.w)}</p><p class="rd">${x.read ? `<span lang="${lang === 'zh' ? 'zh-Latn' : 'ja'}">${esc(x.read)}</span>` : ''}<b>${esc(x.han)}</b></p><p class="ko">${esc(x.ko)}</p><button type="button" class="play tts" data-say="${esc(x.w)}" data-lang="${P.sp}" aria-label="${esc(x.ko)} 듣기"></button></li>`;
-  const title = `${P.name} 기초 단어 ${n}개 — ${P.topics} 주제별, 발음 듣기`, description = `${P.name} 기초 단어 ${n}개를 요일, 색깔, 가족, 음식, 동물, 몸, 날씨 같은 주제로 나눠 ${lang === 'zh' ? '병음' : '읽는 법'}과 한글 발음까지 적었어요. 눌러서 듣고, 뜻을 가리고 외워 보세요.`;
+  const title = `${P.name} 기초 단어 ${n}개 — ${P.topics} 발음 듣기`, description = `${P.name} 기초 단어 ${n}개를 요일, 색깔, 가족, 음식, 동물, 몸, 날씨 같은 주제로 나눠 ${lang === 'zh' ? '병음' : '읽는 법'}과 한글 발음까지 적었어요. 눌러서 듣고, 뜻을 가리고 외워 보세요.`;
   const body = `<article class="phrs wds"><p class="crumb"><a href="${url('/')}">홈</a><span>›</span><a href="${url('/tools/')}">도구</a><span>›</span>${P.name} 기초 단어</p><h1 class="title">${P.name} 기초 단어 ${n}개</h1>
 <p class="lead">주제를 고르고, 눌러서 들어 보세요.</p>
 <label class="ph-find js-only" hidden><span class="visually-hidden">단어 찾기</span><input type="search" id="ph-q" placeholder="예: 고양이, 월요일, 빨강" autocomplete="off"></label>
