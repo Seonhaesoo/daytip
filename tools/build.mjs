@@ -382,8 +382,12 @@ ${info.kind === 'lesson' ? wordStrip(lang, info.parsed.words) : ''}</div>`;
     const tl = timelines[lang]; const i = tl.findIndex((x) => x.post.slug === p.slug);
     const prev = tl[i - 1], next = tl[i + 1];
     const tlabel = (x) => x.kind === 'review' ? `${x.range[0]}~${x.range[1]}일차 복습` : `${x.day}일차`;
-    nav = `<nav class="pn" aria-label="이전·다음 수업">${prev ? `<a class="prev" href="${url(`/${prev.post.slug}/`)}"><small>← 이전 · ${tlabel(prev)}</small>${prev.post.title}</a>` : '<span></span>'}${next ? `<a class="next" href="${url(`/${next.post.slug}/`)}"><small>다음 · ${tlabel(next)} →</small>${next.post.title}</a>` : `<a class="next" href="${url(L.hub)}"><small>여기까지가 최신입니다</small>전체 목차에서 복습하기</a>`}</nav>`;
-    bottom = `<div class="done-box js-only" hidden><button type="button" class="done-btn" data-done="${esc(p.slug)}">공부했어요</button><p class="note">표시는 이 기기에만 저장됩니다. <a href="${url(L.hub)}">목차</a>에서 진도를 볼 수 있어요.</p></div>`;
+    const nextLabel = next && (next.kind === 'review' ? `다음 · ${tlabel(next)}` : `다음 수업 · ${tlabel(next)}`);
+    /* 낱말이 넷 이상인 수업에만 — 보기를 그 수업 낱말로 채운다(study.js 가 위 낱말 띠를 읽는다) */
+    const vpath = url(`/vocabulary/${lang === 'zh' ? 'chinese' : 'japanese'}/`);
+    const quiz = info.kind === 'lesson' && new Set(info.parsed.words.map((w) => w.meaning)).size >= 4 ? `<section class="rv card js-only lq" data-l="${lang}" data-v="${vpath}" aria-labelledby="lqh" hidden><h2 id="lqh">오늘 낱말 5문제</h2><div class="lq-in"><p class="rv-t">방금 배운 낱말, 얼마나 남았는지 풀어 보세요.</p><p class="rv-b"><button type="button" class="btn">문제 풀기</button></p></div><template class="lq-next">${next ? `<a class="btn" href="${url(`/${next.post.slug}/`)}">${nextLabel}</a>` : `<a class="btn" href="${vpath}">단어장에서 복습하기</a>`}</template></section>` : '';
+    nav = `<nav class="pn" aria-label="이전·다음 수업">${prev ? `<a class="prev" href="${url(`/${prev.post.slug}/`)}"><small>← 이전 · ${tlabel(prev)}</small>${prev.post.title}</a>` : '<span></span>'}${next ? `<a class="next go" href="${url(`/${next.post.slug}/`)}"><small>${nextLabel} →</small>${next.post.title}</a>` : `<a class="next" href="${url(L.hub)}"><small>여기까지가 최신입니다</small>전체 목차에서 복습하기</a>`}</nav>`;
+    bottom = `${quiz}<div class="done-box js-only" hidden><button type="button" class="done-btn" data-done="${esc(p.slug)}">공부했어요</button><p class="note">표시는 이 기기에만 저장됩니다. <a href="${url(L.hub)}">목차</a>에서 진도를 볼 수 있어요.</p></div>`;
   } else {
     const nb = inCatOrder.get(p.id) || {};
     nav = nb.older || nb.newer ? `<nav class="pn" aria-label="이전·다음 글">${nb.older ? `<a class="prev" href="${url(`/${nb.older.slug}/`)}"><small>← 이전 글</small>${nb.older.title}</a>` : '<span></span>'}${nb.newer ? `<a class="next" href="${url(`/${nb.newer.slug}/`)}"><small>다음 글 →</small>${nb.newer.title}</a>` : ''}</nav>` : '';

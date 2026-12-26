@@ -131,7 +131,9 @@ h1.title{font-size:26px;line-height:1.3;margin:0 0 10px;letter-spacing:-.01em}
 .pn a{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--card)}
 .pn small{display:block;color:var(--dim);font-size:12px;margin-bottom:4px}
 .pn .next{text-align:right}
-@media(max-width:480px){.pn{grid-template-columns:1fr}.pn .next{text-align:left}}
+.pn .go{background:var(--acc-soft);border-color:var(--acc);font-weight:700}
+.pn .go small{color:var(--acc2);font-size:14px;font-weight:700}
+@media(max-width:480px){.pn{grid-template-columns:1fr}.pn .next{text-align:left}.pn .go{order:-1}}
 .related{margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
 
 /* 글 목록 */
@@ -294,6 +296,22 @@ h1.title{font-size:26px;line-height:1.3;margin:0 0 10px;letter-spacing:-.01em}
 .rv-l{list-style:none;margin:8px 0 0;padding:0;font-size:15px}
 .rv-l li{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 .rv-l b,.rv-l li>:first-child{font-weight:700;flex:none;max-width:50%}
+/* 수업 끝 5문제 */
+.lq{margin:30px 0 0;scroll-margin-top:42px}
+.lq .lq-m{font-size:20px;font-weight:700;margin:6px 0 10px}
+.lq-o{display:grid;gap:8px;margin:10px 0 0}
+.lq-o button{font:inherit;font-size:16px;text-align:left;min-height:48px;padding:10px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.lq-o button[lang]{font-size:21px;font-weight:700}
+.lq-o button:not(:disabled):hover{border-color:var(--acc)}
+.lq-o button:disabled{cursor:default;color:var(--dim)}
+.lq-o button.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ink)}
+.lq-o button.no{background:var(--warn-bg);border-color:var(--warn);color:var(--ink)}
+.lq .lq-a{display:flex;flex-wrap:wrap;gap:2px 10px;margin:12px 0 8px}
+.lq-a .y{color:var(--ok)}.lq-a .n{color:var(--warn)}
+.lq-f .acts{display:flex;gap:6px}
+.lq-f .play{min-height:40px}
+.lq .lq-s{font-size:18px;font-weight:700}
+@media(min-width:600px){.lq-o{grid-template-columns:1fr 1fr}}
 .vtoc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;font-size:13px}
 .vtoc a{padding:3px 9px;border:1px solid var(--line);border-radius:999px;color:var(--ink);background:var(--card)}
 .vempty{padding:30px;text-align:center;color:var(--dim)}
