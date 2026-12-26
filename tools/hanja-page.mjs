@@ -26,6 +26,6 @@ ${Object.entries(S).map(([k, [n]]) => `<section id="${k}"><h2>${n === '8급' ? '
 <script type="application/json" id="ks-data">${JSON.stringify(HANJA)}</script>
 <div id="ks-out">${globalThis.KanaSheet.html(HANJA.filter((x) => x[3] === 'h8'), '8급 한자', 'big')}</div></div>
 <h2 id="faq">자주 묻는 것</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>
-<h2>이어서 보기</h2><ul class="chart-links"><li><a href="${url('/idioms/')}">사자성어 모음</a></li><li><a href="${url('/chinese-name/')}">내 이름 한자와 중국어 발음</a></li><li><a href="${url('/numbers/')}">중국어·일본어 숫자 읽기</a></li><li><a href="${url('/kana-practice/')}">히라가나 쓰기 연습장</a></li></ul></article>`;
+<h2>이어서 보기</h2><ul class="chart-links"><li><a href="${url('/cheonjamun/')}">천자문 1000자 뜻풀이</a></li><li><a href="${url('/idioms/')}">사자성어 모음</a></li><li><a href="${url('/chinese-name/')}">내 이름 한자와 중국어 발음</a></li><li><a href="${url('/numbers/')}">중국어·일본어 숫자 읽기</a></li><li><a href="${url('/kana-practice/')}">히라가나 쓰기 연습장</a></li></ul></article>`;
   return { path: P, title, description, body, nav: '/tools/', jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: abs(P), inLanguage: 'ko', publisher }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };
 }

@@ -30,6 +30,7 @@ import { kanaList, kanaQuizPage, kanaPracticePage } from './kana-tools-page.mjs'
 import { wordsPage } from './words-page.mjs';
 import { introPage } from './intro-page.mjs';
 import { hanjaPage, HANJA } from './hanja-page.mjs';
+import { cheonjamunPage, CJ_DATA } from './cheonjamun-page.mjs';
 import { idiomsPage, IDIOM_QUIZ } from './idioms-page.mjs';
 import { idiomQuizPage, IQ_DATA } from './idiomquiz-page.mjs';
 import { koreanGreetingsPage } from './korean-greetings.mjs';
@@ -912,6 +913,7 @@ ${soundLessons.length ? `<h2>발음 수업</h2><ul class="chart-links">${soundLe
   put(jverbPage(C), `<script>${src('kanakey.js')}</script><script>${src('jverb.js')}</script><script>${src('jverb-ui.js')}</script>`);
   put(introPage(C), ['kanakey', 'numbers', 'kanaread', 'jname', 'cname', 'intro', 'intro-ui'].map((n) => `<script>${src(`${n}.js`)}</script>`).join(''));
   put(hanjaPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(HANJA)}</script><script>${src('kanaquiz.js')}</script><script>${src('kanasheet.js')}</script>`);
+  put(cheonjamunPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(CJ_DATA)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script><script>${src('kanasheet.js')}</script>`);
   put(idiomsPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(IDIOM_QUIZ)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script>`);
   put(idiomQuizPage(C), `<script type="application/json" id="iq-data">${JSON.stringify(IQ_DATA)}</script><script>${src('idiomquiz.js')}</script>`);
   put(koreanGreetingsPage(C), `<script>${src('phrases.js')}</script><script>${src('kogreet.js')}</script>`);

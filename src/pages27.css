@@ -146,3 +146,9 @@ body:has(.ks) main,body:has(.ks) main .wrap{margin:0;padding:0;max-width:none}
 @media(min-width:640px){#iq-l{grid-template-columns:1fr 1fr}}
 @media print{.iq>*:not(.iq-sheet),.iq-sheet>h2,.iq-tool,.iq-d summary{display:none!important}.iq-p{border:0;padding:0}#iq-l{grid-template-columns:1fr 1fr;gap:20px 30px}#iq-l li{break-inside:avoid}.iq-d{break-before:page;margin:0}#iq-a{grid-template-columns:1fr 1fr;gap:12px;font-size:17px}}
 .kg-f{margin:0 0 12px}
+.cj-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cj-l li{padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;content-visibility:auto;contain-intrinsic-size:auto 230px}.cj-l li[hidden]{display:none}
+.cj-r{margin:0 0 6px;font-size:17px}.cj-r i{font-style:normal;font-size:13px;color:var(--dim);margin-right:8px}.cj-r b{color:var(--acc2)}
+.cj-h{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.cj-h span{text-align:center;font-size:13.5px;line-height:1.4;word-break:keep-all}.cj-h b{display:block;font:400 36px/1.35 "Batang","Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif}
+.cj-m{margin:8px 0 0;font-size:15px;line-height:1.6;color:var(--ink2)}
+@media(min-width:760px){.cj-h{grid-template-columns:repeat(8,1fr)}.cj-l li{contain-intrinsic-size:auto 150px}}
