@@ -5,6 +5,9 @@
 
   var q = function (name) { return root.querySelector('[data-gk="' + name + '"]'); };
   var elYear = q('year'), elSize = q('size'), elIncome = q('income');
+  /* 해가 바뀌면 그해 기준이 먼저 — 손으로 고치지 않아도 되게 (2026-12-26) */
+  var thisYear = String(new Date().getFullYear());
+  for (var oi = 0; oi < elYear.options.length; oi++) { var op = elYear.options[oi]; op.textContent = op.value + '년' + (op.value === thisYear ? ' (지금)' : op.value > thisYear ? ' (1월부터)' : ''); if (op.value === thisYear) { elYear.value = thisYear; } }
   var elResult = q('result'), elPct = q('pct'), elLine = q('line');
   var elFill = q('barfill'), elMark = q('barmark'), elMarkLabel = q('barmarklabel');
   var elBenefits = q('benefits'), elBands = q('bands');
@@ -42,9 +45,7 @@
     elMark.style.left = (capped / 200 * 100) + '%';
     elMarkLabel.textContent = pct > 200 ? '200% 넘음' : '';
 
-    elLine.innerHTML = '가구원 ' + size + '인의 ' + year + '년 기준 중위소득은 <strong>'
-      + won(base) + '</strong>입니다. 넣으신 <strong>' + won(income)
-      + '</strong>은 그 <strong>' + pct.toFixed(1) + '%</strong>입니다.';
+    elLine.innerHTML = year + '년 ' + size + '인 가구 기준은 한 달 <strong>' + won(base) + '</strong>이에요. 우리 집은 그 <strong>' + pct.toFixed(1) + '%</strong>예요.';
 
     // 기초생활보장 급여 — 되는 것과 안 되는 것을 같이 보여 준다.
     // 되는 것만 보이면 "왜 안 되지" 가 안 풀린다
@@ -67,7 +68,7 @@
       num.textContent = won(cut);
       var note = document.createElement('div');
       note.className = 'gk-mi__cardnote';
-      note.textContent = ok ? b.note : (won(income - cut) + ' 넘습니다');
+      note.textContent = ok ? b.note : (won(income - cut) + ' 넘어요');
       card.appendChild(top); card.appendChild(num); card.appendChild(note);
       elBenefits.appendChild(card);
     });

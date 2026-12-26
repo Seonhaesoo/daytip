@@ -486,7 +486,7 @@ for (const p of pages) {
   if (HUB_SLUGS[p.slug]) { renderHub(HUB_SLUGS[p.slug], p); continue; }
   const modified = p.modified > p.date ? p.modified : p.date;
   const isCalc = p.slug === 'median-income-calculator';
-  const body = `<article><p class="crumb"><a href="${url('/')}">홈</a><span>›</span>${esc(text(p.title))}</p><h1 class="title">${p.title}</h1><div class="entry">${cleanHtml(p.content, { theme: !isCalc })}</div></article>`;
+  const body = `<article><p class="crumb"><a href="${url('/')}">홈</a><span>›</span>${isCalc ? '기준 중위소득 계산기' : esc(text(p.title))}</p><h1 class="title">${isCalc ? '기준 중위소득 계산기' : p.title}</h1><div class="entry">${cleanHtml(p.content, { theme: !isCalc })}</div></article>`;
   const jsonld = { '@context': 'https://schema.org', '@type': 'WebPage', name: text(p.title), description: excerpt(p), url: abs(`/${p.slug}/`), datePublished: iso(p.date), dateModified: iso(modified), inLanguage: 'ko', publisher };
   write(`/${p.slug}/index.html`, shell({ path: `/${p.slug}/`, title: text(p.title), description: excerpt(p), body, jsonld, googleNoindex: isCalc, nav: isCalc ? '/life/' : '', extraHead: isCalc ? `<style>${calcCss}</style>` : '', extraFoot: isCalc ? `<script>${calcJs}</script>` : '' }));
   sitemap.push({ loc: `/${p.slug}/`, lastmod: modified, priority: '0.5' });
