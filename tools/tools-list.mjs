@@ -10,6 +10,7 @@ export const TOOL_GROUPS = [
     ['/visit-japan-web/', '비짓재팬웹 작성법', '등록 순서와 QR 코드', '入', '비짓재팬웹 일본 입국신고서 입국카드 세관 신고 가족 등록 visit japan web'],
     ['/china-visa-free/', '중국 무비자', '2028년 말까지, 30일 계산', '中', '중국 무비자 비자 면제 30일 입국카드 기간'],
     ['/travel-checklist/', '여행 준비물', '일본·중국 체크리스트', '✓', '일본 여행 준비물 중국 여행 준비물 체크리스트 돼지코 전압 시차 보조배터리'],
+    ['/shoe-size/', '신발 사이즈 변환', '일본 cm, 중국 40', '靴', '일본 신발 사이즈 중국 신발 사이즈 신발 치수 변환표'],
     ['/travel-phrases/', '여행 일본어·중국어', '공항, 택시, 식당, 호텔', '旅', '여행 회화 일본 여행 중국 여행'],
   ]],
   ['회화와 단어', [
@@ -56,4 +57,7 @@ export const TOOL_GROUPS = [
   ]],
 ];
 export const TOOLS = TOOL_GROUPS.flatMap((g) => g[1]);
-export const toolGrid = ({ url, esc }, tag = 'h2') => TOOL_GROUPS.map(([name, list]) => `<section class="tg"><${tag}>${name}</${tag}><div class="tg-l">${list.map(([p, b, s, g]) => `<a href="${url(p)}"><i aria-hidden="true">${g}</i><span><b>${esc(b)}</b><small>${esc(s)}</small></span></a>`).join('')}</div></section>`).join('');
+/* 첫 화면에는 많이 찾는 것만(2026-12-27). 나머지는 /tools/ */
+const HOME = ['/japanese-name/', '/chinese-name/', '/kana/', '/katakana/', '/visit-japan-web/', '/china-visa-free/', '/idiom-quiz/', '/japanese-phrases/', '/japanese-numbers/', '/birthday-messages/', '/kana-reader/', '/travel-checklist/'].map((p) => TOOLS.find((t) => t[0] === p) || (() => { throw new Error('첫 화면 도구 주소 없음: ' + p); })());
+export const homeTools = (C) => toolGrid(C, 'h2', [['많이 찾는 도구', HOME]]) + `<p class="tg-m"><a class="btn ghost" href="${C.url('/tools/')}">도구 ${TOOLS.length}개 모두 보기</a></p>`;
+export const toolGrid = ({ url, esc }, tag = 'h2', groups = TOOL_GROUPS) => groups.map(([name, list]) => `<section class="tg"><${tag}>${name}</${tag}><div class="tg-l">${list.map(([p, b, s, g]) => `<a href="${url(p)}"><i aria-hidden="true">${g}</i><span><b>${esc(b)}</b><small>${esc(s)}</small></span></a>`).join('')}</div></section>`).join('');

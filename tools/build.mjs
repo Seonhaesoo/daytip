@@ -36,6 +36,7 @@ import { numTablePage, numQuiz } from './numtable-page.mjs';
 import { messagePages } from './messages-page.mjs';
 import { timelinePage, HIST, HIST_QUIZ } from './timeline-page.mjs';
 import { radicalsPage, RAD_QUIZ } from './radicals-page.mjs';
+import { shoePage } from './shoe-page.mjs';
 import { katakanaPage, KATA_QUIZ } from './katakana-page.mjs';
 import { visitJapanPage, chinaVisaPage, checklistPage } from './travel-prep.mjs';
 import { idiomsPage, IDIOM_QUIZ } from './idioms-page.mjs';
@@ -44,7 +45,7 @@ import { koreanGreetingsPage } from './korean-greetings.mjs';
 import { jnamesPage, JNAMES } from './jnames-page.mjs';
 import { examPage } from './exam-page.mjs';
 import { jverbPage } from './jverb-page.mjs';
-import { TOOLS, toolGrid } from './tools-list.mjs';
+import { TOOLS, toolGrid, homeTools } from './tools-list.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -629,7 +630,7 @@ ${nx ? `<p class="next">다음 수업 ${nx.day}일차는 ${fmtMD(nx.post.date)} 
   const body = `<section class="hero"><h1>일본어·중국어, 찾고 듣고 바로 쓰기</h1><form class="hq js-only" role="search" data-base="${url('/').replace(/\/$/, '')}" hidden><label class="visually-hidden" for="hq">찾기</label><input id="hq" type="search" placeholder="찾기 (예: 감사합니다, 택시, 숫자)" autocomplete="off"><div id="hq-o" aria-live="polite"></div></form></section>
 <a class="season" href="${url('/year-end-greetings/')}"><b>연말·새해 인사말</b><span>부모님, 상사, 거래처에 보낼 말을 골라 바로 복사하세요</span></a>
 <nav class="season-l" aria-label="새해 읽을거리">${[['/new-year-greetings/', '일본어·중국어 새해 인사'], ['/idiom-quiz/', '송년회 사자성어 퀴즈'], ['/toshikoshi-soba-japan-new-year/', '도시코시소바'], ['/osechi-ryori-origin-history/', '오세치 요리'], ['/fukubukuro-meaning-origin-1907/', '후쿠부쿠로'], ['/japan-nengajo-mochu-hagaki-history/', '일본 연하장'], ['/holidays/', '2027년 공휴일']].map(([p, t]) => `<a href="${url(p)}">${t}</a>`).join('')}</nav>
-<div class="tgs">${toolGrid({ url, esc })}</div>
+<div class="tgs">${homeTools({ url, esc })}</div>
 <section class="home-sec"><h2>하루 한 마디 수업</h2><div class="today-grid">${todayCard('ja')}${todayCard('zh')}</div>
 <nav class="rm-home" aria-label="2027 단계별 과정">${['ja', 'zh'].map((l) => `<a class="card" href="${url(COURSE27[l].path)}">${langTag(l)}<b>${esc(COURSE27[l].title)}</b><span>${esc(COURSE27[l].sub)}</span></a>`).join('')}</nav></section>
 <section class="home-sec"><h2>최근 수업<a class="more" href="${url('/category/study/')}">전체 보기 →</a></h2><ul class="list">${studyPosts.map(card).join('')}</ul></section>
@@ -927,6 +928,7 @@ ${soundLessons.length ? `<h2>발음 수업</h2><ul class="chart-links">${soundLe
   for (const x of messagePages({ ...C, playBtn })) put(x, `<script>${src('phrases.js')}</script>`);
   put(timelinePage({ ...C, jaSay, pySay }), `<script type="application/json" id="kq-data">${JSON.stringify(HIST_QUIZ)}</script><script type="application/json" id="tl-data">${JSON.stringify(Object.values(HIST).map(([n, l]) => [n, l.map((x) => x.slice(0, 3))]))}</script><script>${src('timeline.js')}</script><script>${src('kanaquiz.js')}</script>`);
   put(radicalsPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(RAD_QUIZ)}</script><script>${src('kanaquiz.js')}</script>`);
+  put(shoePage({ ...C, playBtn }), `<script>${src('shoe.js')}</script>`);
   put(cheonjamunPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(CJ_DATA)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script><script>${src('kanasheet.js')}</script>`);
   put(proverbsPage({ ...C, playBtn }), `<script type="application/json" id="kq-data">${JSON.stringify(PROVERB_QUIZ)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script>`);
   for (const l of ['ja', 'zh']) put(numTablePage(l, C), `<script type="application/json" id="kq-data">${JSON.stringify(numQuiz(l))}</script><script>${src('kanaquiz.js')}</script>`);
