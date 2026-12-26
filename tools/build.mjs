@@ -28,6 +28,7 @@ import { phrasesPage } from './phrases-page.mjs';
 import { holidaysPage } from './holidays-page.mjs';
 import { kanaList, kanaQuizPage, kanaPracticePage } from './kana-tools-page.mjs';
 import { wordsPage } from './words-page.mjs';
+import { examPage } from './exam-page.mjs';
 import { jverbPage } from './jverb-page.mjs';
 import { TOOLS, toolGrid } from './tools-list.mjs';
 
@@ -428,7 +429,7 @@ ${info.kind === 'lesson' ? wordStrip(lang, info.parsed.words) : ''}</div>`;
   if (/(watashi-wa-desu|katakana-|nationality|myoji|jikoshokai)/.test(p.slug)) bottom += `<p class="note">내 이름은 가타카나로 어떻게 쓸까요? <a href="${url('/japanese-name/')}">한글 이름 일본어로 바꾸기</a></p>`;
   if (/(toshikoshi|new-year|nengajo|spring-festival|chunjie|oshogatsu)/.test(p.slug)) bottom += `<p class="note">새해 인사를 보낼 때는 <a href="${url('/new-year-greetings/')}">일본어·중국어 새해 인사말</a>에서 골라 복사하세요.</p>`;
   /* 글 → 이어서 볼 도구 (2026-12-27). 글 내용에 맞는 것 하나만 */
-  if (!bottom.includes('class="note">다른') && !bottom.includes('class="note">내 이름') && !bottom.includes('class="note">새해')) {
+  if (!bottom.includes('다른 숫자도') && !bottom.includes('class="note">내 이름') && !bottom.includes('class="note">새해')) {
     const lang = langOf(p) || lesson27(p)?.lang || (/japan|izakaya|ryokan|shinkansen|narita/.test(p.slug) ? 'ja' : /chin|malatang|alipay/.test(p.slug) ? 'zh' : ''), t = text(p.title);
     const to = lang === 'ja' && /히라가나|가타카나|탁음|요음|촉음|장음/.test(t) ? ['/kana-quiz/', '외웠는지 궁금하면', '히라가나 퀴즈로 확인하기']
       : lang === 'ja' && /동사|ます|て형|합니다|가요|먹|마시/.test(t) ? ['/japanese-verbs/', '동사 모양이 헷갈리면', '일본어 동사 활용표']
@@ -880,6 +881,7 @@ ${soundLessons.length ? `<h2>발음 수업</h2><ul class="chart-links">${soundLe
   put(wordsPage('zh', C), `<script>${src('phrases.js')}</script>`);
   put(jverbPage(C), `<script>${src('kanakey.js')}</script><script>${src('jverb.js')}</script><script>${src('jverb-ui.js')}</script>`);
   put(holidaysPage({ ...C, today: BUILD_DATE }));
+  put(examPage({ ...C, today: BUILD_DATE }));
   const all = kanaList([['base', GOJUON], ['daku', DAKUTEN], ['yoon', YOON]]);
   put(kanaQuizPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(all)}</script><script>${src('kanaquiz.js')}</script>`);
   put(kanaPracticePage({ ...C, base: all.filter((x) => x[3] === 'base') }), `<script>${src('kanasheet.js')}</script>`);
