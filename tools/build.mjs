@@ -31,6 +31,8 @@ import { wordsPage } from './words-page.mjs';
 import { introPage } from './intro-page.mjs';
 import { hanjaPage, HANJA } from './hanja-page.mjs';
 import { idiomsPage, IDIOM_QUIZ } from './idioms-page.mjs';
+import { idiomQuizPage, IQ_DATA } from './idiomquiz-page.mjs';
+import { koreanGreetingsPage } from './korean-greetings.mjs';
 import { jnamesPage, JNAMES } from './jnames-page.mjs';
 import { examPage } from './exam-page.mjs';
 import { jverbPage } from './jverb-page.mjs';
@@ -615,8 +617,8 @@ ${nx ? `<p class="next">다음 수업 ${nx.day}일차는 ${fmtMD(nx.post.date)} 
   const worldPosts = posts.filter(isWorld).slice(0, 6);
   const lifeCount = posts.filter(isLife).length;
   const body = `<section class="hero"><h1>일본어·중국어, 찾고 듣고 바로 쓰기</h1><form class="hq js-only" role="search" data-base="${url('/').replace(/\/$/, '')}" hidden><label class="visually-hidden" for="hq">찾기</label><input id="hq" type="search" placeholder="찾기 (예: 감사합니다, 택시, 숫자)" autocomplete="off"><div id="hq-o" aria-live="polite"></div></form></section>
-<a class="season" href="${url('/new-year-greetings/')}"><b>일본어·중국어 새해 인사말</b><span>받는 사람만 고르면 돼요. 듣고, 복사하고, 카드로 보내기</span></a>
-<nav class="season-l" aria-label="새해 읽을거리">${[['/toshikoshi-soba-japan-new-year/', '도시코시소바'], ['/osechi-ryori-origin-history/', '오세치 요리'], ['/fukubukuro-meaning-origin-1907/', '후쿠부쿠로'], ['/japan-nengajo-mochu-hagaki-history/', '일본 연하장'], ['/holidays/', '2027년 공휴일']].map(([p, t]) => `<a href="${url(p)}">${t}</a>`).join('')}</nav>
+<a class="season" href="${url('/year-end-greetings/')}"><b>연말·새해 인사말</b><span>부모님, 상사, 거래처에 보낼 말을 골라 바로 복사하세요</span></a>
+<nav class="season-l" aria-label="새해 읽을거리">${[['/new-year-greetings/', '일본어·중국어 새해 인사'], ['/idiom-quiz/', '송년회 사자성어 퀴즈'], ['/toshikoshi-soba-japan-new-year/', '도시코시소바'], ['/osechi-ryori-origin-history/', '오세치 요리'], ['/fukubukuro-meaning-origin-1907/', '후쿠부쿠로'], ['/japan-nengajo-mochu-hagaki-history/', '일본 연하장'], ['/holidays/', '2027년 공휴일']].map(([p, t]) => `<a href="${url(p)}">${t}</a>`).join('')}</nav>
 <div class="tgs">${toolGrid({ url, esc })}</div>
 <section class="home-sec"><h2>하루 한 마디 수업</h2><div class="today-grid">${todayCard('ja')}${todayCard('zh')}</div>
 <nav class="rm-home" aria-label="2027 단계별 과정">${['ja', 'zh'].map((l) => `<a class="card" href="${url(COURSE27[l].path)}">${langTag(l)}<b>${esc(COURSE27[l].title)}</b><span>${esc(COURSE27[l].sub)}</span></a>`).join('')}</nav></section>
@@ -911,6 +913,8 @@ ${soundLessons.length ? `<h2>발음 수업</h2><ul class="chart-links">${soundLe
   put(introPage(C), ['kanakey', 'numbers', 'kanaread', 'jname', 'cname', 'intro', 'intro-ui'].map((n) => `<script>${src(`${n}.js`)}</script>`).join(''));
   put(hanjaPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(HANJA)}</script><script>${src('kanaquiz.js')}</script><script>${src('kanasheet.js')}</script>`);
   put(idiomsPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(IDIOM_QUIZ)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script>`);
+  put(idiomQuizPage(C), `<script type="application/json" id="iq-data">${JSON.stringify(IQ_DATA)}</script><script>${src('idiomquiz.js')}</script>`);
+  put(koreanGreetingsPage(C), `<script>${src('phrases.js')}</script><script>${src('kogreet.js')}</script>`);
   put(jnamesPage(C), `<script type="application/json" id="jp-data">${JSON.stringify(JNAMES)}</script><script>${src('phrases.js')}</script><script>${src('jpick.js')}</script>`);
   put(holidaysPage({ ...C, today: BUILD_DATE }));
   put(examPage({ ...C, today: BUILD_DATE }));

@@ -2,7 +2,7 @@
 (function () {
   var root = document.querySelector('.phrs'); if (!root) return;
   var q = document.getElementById('ph-q'), none = document.getElementById('ph-none'), secs = root.querySelectorAll('section');
-  q.addEventListener('input', function () {
+  if (q) q.addEventListener('input', function () {
     var v = q.value.replace(/\s/g, '').toLowerCase(), any = false;
     Array.prototype.forEach.call(secs, function (s) {
       var n = 0; Array.prototype.forEach.call(s.querySelectorAll('li'), function (li) { li.hidden = !!v && li.getAttribute('data-q').indexOf(v) < 0; if (!li.hidden) n++; });
