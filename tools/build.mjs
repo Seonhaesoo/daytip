@@ -33,6 +33,8 @@ import { hanjaPage, HANJA } from './hanja-page.mjs';
 import { cheonjamunPage, CJ_DATA } from './cheonjamun-page.mjs';
 import { proverbsPage, PROVERB_QUIZ } from './proverbs-page.mjs';
 import { numTablePage, numQuiz } from './numtable-page.mjs';
+import { messagePages } from './messages-page.mjs';
+import { katakanaPage, KATA_QUIZ } from './katakana-page.mjs';
 import { visitJapanPage, chinaVisaPage, checklistPage } from './travel-prep.mjs';
 import { idiomsPage, IDIOM_QUIZ } from './idioms-page.mjs';
 import { idiomQuizPage, IQ_DATA } from './idiomquiz-page.mjs';
@@ -755,6 +757,7 @@ main,main .wrap{margin:0;padding:0;max-width:none}
 <h3>탁음·반탁음 — 점 두 개(゛)와 동그라미(゜)</h3>${kanaGrid(DAKUTEN, false)}
 <h3>요음 — 작은 ゃ ゅ ょ 를 붙인 한 박자</h3>${kanaGrid(YOON, false, 'yoon')}
 <h2 id="katakana">가타카나 カタカナ</h2>
+<p><a href="${url('/katakana/')}">헷갈리는 가타카나와 메뉴판 단어 읽기</a></p>
 <h3>청음 — 기본 46자</h3>${kanaGrid(GOJUON, true)}
 <h3>탁음·반탁음</h3>${kanaGrid(DAKUTEN, true)}
 <h3>요음</h3>${kanaGrid(YOON, true, 'yoon')}
@@ -916,6 +919,8 @@ ${soundLessons.length ? `<h2>발음 수업</h2><ul class="chart-links">${soundLe
   put(jverbPage(C), `<script>${src('kanakey.js')}</script><script>${src('jverb.js')}</script><script>${src('jverb-ui.js')}</script>`);
   put(introPage(C), ['kanakey', 'numbers', 'kanaread', 'jname', 'cname', 'intro', 'intro-ui'].map((n) => `<script>${src(`${n}.js`)}</script>`).join(''));
   put(hanjaPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(HANJA)}</script><script>${src('kanaquiz.js')}</script><script>${src('kanasheet.js')}</script>`);
+  put(katakanaPage({ ...C, grids: [kanaGrid(GOJUON, true), kanaGrid(DAKUTEN, true), kanaGrid(YOON, true, 'yoon')] }), `<script type="application/json" id="kq-data">${JSON.stringify(KATA_QUIZ)}</script><script>${src('kanaquiz.js')}</script>`);
+  for (const x of messagePages({ ...C, playBtn })) put(x, `<script>${src('phrases.js')}</script>`);
   put(cheonjamunPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(CJ_DATA)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script><script>${src('kanasheet.js')}</script>`);
   put(proverbsPage({ ...C, playBtn }), `<script type="application/json" id="kq-data">${JSON.stringify(PROVERB_QUIZ)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script>`);
   for (const l of ['ja', 'zh']) put(numTablePage(l, C), `<script type="application/json" id="kq-data">${JSON.stringify(numQuiz(l))}</script><script>${src('kanaquiz.js')}</script>`);

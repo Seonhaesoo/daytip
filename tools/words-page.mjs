@@ -25,11 +25,11 @@ export const pyRead = (s) => s.split(' ').map((w) => w.split('-').map((x, i) => 
 export const pySay = (s) => s.split(' ').map((w) => w.split('-').map(pyHangul).join('')).join(' ');
 
 /* 가나 → 흔히 적는 한글: えい는 '에이', おお는 '오오', 끝의 ん 은 ㄴ(~さん 만 '상') */
-export function jaSay(kana, { n = true } = {}) {
+export function jaSay(kana, { n = true, long = false } = {}) {   /* long: 긴 소리를 - 로 남긴다 */
   let h = globalThis.KanaRead.read(kana, {}).ear;
   if (/[えけせてねへめれげぜでべぺ]い/.test(kana)) h = h.replace(/([가-힣])-/g, (m, c) => (JUNG[Math.floor((c.charCodeAt(0) - 0xac00) % 588 / 28)] === 'ㅔ' ? c + '이' : m));
   if (/おお/.test(kana)) h = h.replace('오-', '오오');
-  h = h.replace(/-/g, '');
+  if (!long) h = h.replace(/-/g, '');
   if (n) h = h.replace(/[가-힣](?=$| |[아-잏하-힣])/g, (c) => { const k = c.charCodeAt(0) - 0xac00; return k % 28 === 21 && !(c === '상' && /さん/.test(kana)) ? String.fromCharCode(0xac00 + k - 21 + 4) : c; });
   return h;
 }

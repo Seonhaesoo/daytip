@@ -181,3 +181,8 @@ body:has(.ks) main,body:has(.ks) main .wrap{margin:0;padding:0;max-width:none}
 @media print{body:has(.ck)>*:not(main),body:has(.ck) main .wrap>*:not(article),.ck .crumb,.ck .lead,.ck-f,.ck-n,.ck>dl,.ck>h2,.ck>.note,.ck>.chart-links,.ck aside{display:none!important}.ck-l{grid-template-columns:1fr 1fr!important;gap:3px 14px}.ck-l label{border:0;padding:3px 0}.ck section{break-inside:avoid}.ck section h2{margin:8px 0 2px;font-size:15px}.ck-l label{padding:1px 0}.ck-l b{font-size:14px}.ck-l input{width:17px;height:17px}.ck-l small{font-size:11px;line-height:1.35}}
 .tp-f th{padding-right:12px}
 .cv-o small{display:block;font-size:15px;line-height:1.5}
+.kt-p{list-style:none;margin:0;padding:0;display:grid;gap:8px}@media(min-width:700px){.kt-p{grid-template-columns:1fr 1fr}}
+.kt-p li{display:grid;grid-template-columns:60px 60px 1fr;gap:8px;align-items:center;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}.kt-p p{margin:0;font-size:14.5px;line-height:1.55}
+.kt-p button{padding:6px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;text-align:center;line-height:1.3}.kt-p b{display:block;font-size:28px;font-weight:600}.kt-p small{font-size:12px;color:var(--dim)}
+.kt-s button{min-height:38px;padding:4px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.kt-s th{white-space:nowrap}
+@media(max-width:559px){.kt-w.nm-g{grid-template-columns:repeat(3,1fr)}}
