@@ -35,6 +35,7 @@ import { proverbsPage, PROVERB_QUIZ } from './proverbs-page.mjs';
 import { numTablePage, numQuiz } from './numtable-page.mjs';
 import { messagePages } from './messages-page.mjs';
 import { timelinePage, HIST, HIST_QUIZ } from './timeline-page.mjs';
+import { radicalsPage, RAD_QUIZ } from './radicals-page.mjs';
 import { katakanaPage, KATA_QUIZ } from './katakana-page.mjs';
 import { visitJapanPage, chinaVisaPage, checklistPage } from './travel-prep.mjs';
 import { idiomsPage, IDIOM_QUIZ } from './idioms-page.mjs';
@@ -925,6 +926,7 @@ ${soundLessons.length ? `<h2>발음 수업</h2><ul class="chart-links">${soundLe
   put(katakanaPage({ ...C, grids: [kanaGrid(GOJUON, true), kanaGrid(DAKUTEN, true), kanaGrid(YOON, true, 'yoon')] }), `<script type="application/json" id="kq-data">${JSON.stringify(KATA_QUIZ)}</script><script>${src('kanaquiz.js')}</script>`);
   for (const x of messagePages({ ...C, playBtn })) put(x, `<script>${src('phrases.js')}</script>`);
   put(timelinePage({ ...C, jaSay, pySay }), `<script type="application/json" id="kq-data">${JSON.stringify(HIST_QUIZ)}</script><script type="application/json" id="tl-data">${JSON.stringify(Object.values(HIST).map(([n, l]) => [n, l.map((x) => x.slice(0, 3))]))}</script><script>${src('timeline.js')}</script><script>${src('kanaquiz.js')}</script>`);
+  put(radicalsPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(RAD_QUIZ)}</script><script>${src('kanaquiz.js')}</script>`);
   put(cheonjamunPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(CJ_DATA)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script><script>${src('kanasheet.js')}</script>`);
   put(proverbsPage({ ...C, playBtn }), `<script type="application/json" id="kq-data">${JSON.stringify(PROVERB_QUIZ)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script>`);
   for (const l of ['ja', 'zh']) put(numTablePage(l, C), `<script type="application/json" id="kq-data">${JSON.stringify(numQuiz(l))}</script><script>${src('kanaquiz.js')}</script>`);
