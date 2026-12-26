@@ -31,6 +31,7 @@ import { wordsPage } from './words-page.mjs';
 import { introPage } from './intro-page.mjs';
 import { hanjaPage, HANJA } from './hanja-page.mjs';
 import { idiomsPage, IDIOM_QUIZ } from './idioms-page.mjs';
+import { jnamesPage, JNAMES } from './jnames-page.mjs';
 import { examPage } from './exam-page.mjs';
 import { jverbPage } from './jverb-page.mjs';
 import { TOOLS, toolGrid } from './tools-list.mjs';
@@ -906,6 +907,7 @@ ${soundLessons.length ? `<h2>발음 수업</h2><ul class="chart-links">${soundLe
   put(introPage(C), ['kanakey', 'numbers', 'kanaread', 'jname', 'cname', 'intro', 'intro-ui'].map((n) => `<script>${src(`${n}.js`)}</script>`).join(''));
   put(hanjaPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(HANJA)}</script><script>${src('kanaquiz.js')}</script><script>${src('kanasheet.js')}</script>`);
   put(idiomsPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(IDIOM_QUIZ)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script>`);
+  put(jnamesPage(C), `<script type="application/json" id="jp-data">${JSON.stringify(JNAMES)}</script><script>${src('phrases.js')}</script><script>${src('jpick.js')}</script>`);
   put(holidaysPage({ ...C, today: BUILD_DATE }));
   put(examPage({ ...C, today: BUILD_DATE }));
   const all = kanaList([['base', GOJUON], ['daku', DAKUTEN], ['yoon', YOON]]);
