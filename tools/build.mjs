@@ -454,10 +454,14 @@ ${info.kind === 'lesson' ? wordStrip(lang, info.parsed.words) : ''}</div>`;
   /* 글 → 이어서 볼 도구 (2026-12-27). 글 내용에 맞는 것 하나만 */
   if (!bottom.includes('다른 숫자도') && !bottom.includes('class="note">내 이름') && !bottom.includes('class="note">새해')) {
     const lang = langOf(p) || lesson27(p)?.lang || (/japan|izakaya|ryokan|shinkansen|narita/.test(p.slug) ? 'ja' : /chin|malatang|alipay/.test(p.slug) ? 'zh' : ''), t = text(p.title);
-    const to = lang === 'ja' && /히라가나|가타카나|탁음|요음|촉음|장음/.test(t) ? ['/kana-quiz/', '외웠는지 궁금하면', '히라가나 퀴즈로 확인하기']
+    const wl = isWorld(p) ? (p.categories.includes(28) || /중국/.test(t) ? 'zh' : 'ja') : '';
+    const to = /직업|사는 곳|이름 말하|xihuan|introduc|자기소개/.test(t + p.slug) && lang ? ['/self-introduction/', '배운 말을 이어 붙이면', '일본어·중국어 자기소개 만들기']
+      : wl && /(춘절|설날|연휴|명절|골든위크|축제|하지|동지|단오|중추절|라바|가가미|오세치|후쿠부쿠로|도시코시)/.test(t) ? ['/holidays/', '여행 날짜를 잡는다면', '2027년 일본·중국 공휴일']
+      : lang === 'ja' && !wl && /히라가나|가타카나|탁음|요음|촉음|장음/.test(t) ? ['/kana-quiz/', '외웠는지 궁금하면', '히라가나 퀴즈로 확인하기']
       : lang === 'ja' && /동사|ます|て형|합니다|가요|먹|마시/.test(t) ? ['/japanese-verbs/', '동사 모양이 헷갈리면', '일본어 동사 활용표']
       : p.categories.includes(TRAVEL_CAT) && lang ? [`/${lang === 'ja' ? 'japanese' : 'chinese'}-phrases/`, '인사나 부탁하는 말은', `${lang === 'ja' ? '일본어' : '중국어'} 기본 회화`]
-      : lang && (langOf(p) || lesson27(p)) ? [`/${lang === 'ja' ? 'japanese' : 'chinese'}-words/`, '낱말을 더 보려면', `${lang === 'ja' ? '일본어' : '중국어'} 기초 단어 주제별`] : null;
+      : lang && (langOf(p) || lesson27(p)) ? [`/${lang === 'ja' ? 'japanese' : 'chinese'}-words/`, '낱말을 더 보려면', `${lang === 'ja' ? '일본어' : '중국어'} 기초 단어 주제별`]
+      : wl ? [`/${wl === 'ja' ? 'japanese' : 'chinese'}-phrases/`, '여행 가서 바로 쓸 말은', `${wl === 'ja' ? '일본어' : '중국어'} 기본 회화`] : null;
     if (to) bottom += `<p class="note">${to[1]} <a href="${url(to[0])}">${to[2]}</a></p>`;
   }
   const body = `<article>
