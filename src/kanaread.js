@@ -179,7 +179,7 @@
   /** 한 번에 — { kata, hira, ear, law, ro, key, … }. 읽을 가나가 없으면 null */
   function read(text, dic) {
     var s = String(text || '').trim(), rom = false, P;
-    if (!/[\u3040-\u30ff\uff66-\uff9f\u3400-\u9fff々]/.test(s)) { if (!/[A-Za-z]/.test(s) || /[가-힣ㄱ-ㅣ]/.test(s)) return null; s = fromRomaji(s.replace(/([aiueon'])[^\saiueon']{1,2}$/i, function (m, a) { return /[a-z]$/i.test(m) ? a : m; })); rom = true; if (!/[\u3041-\u3096]/.test(s)) return null; }
+    if (!/[\u3040-\u30ff\uff66-\uff9f\u3400-\u9fff々]/.test(s)) { if (!/[A-Za-z]/.test(s) || /[가-힣ㄱ-ㅣ]/.test(s)) return null; s = fromRomaji(s.replace(/([aiueon'])[^\saiueon']{1,2}$/i, function (m, a) { return /[a-z]$/i.test(m) ? a : m; })); rom = true; if (!/[\u3041-\u3096]/.test(s) || /^[A-Z]{2,6}$/.test(String(text).trim()) && /[a-z]/i.test(s + fromRomaji(String(text).trim()))) return null; }   /* 'ATM' 같은 줄임말은 읽지 않는다 — '아'로 나오던 것 (2026-12-26) */
     P = parse(s, dic); var k = P.u.map(function (x) { return x.k; }).join('');
     P.rom = rom; P.say = rom ? s : norm(s); P.hira = K.hira(k); P.kata = K.kata(k); P.ear = hangul(P, false); P.law = hangul(P, true); P.ro = romaji(P); P.key = typed(P); P.bad = rom && /[a-z]/i.test(s); P.any = P.u.some(function (x) { return x.t === 'k' || x.t === 'N' || x.t === 'Q'; });
     return P;

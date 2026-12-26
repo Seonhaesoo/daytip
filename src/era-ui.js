@@ -10,7 +10,7 @@
     var l = r[r.length - 1]; $('.a .jk').textContent = r.map(function (x) { return x.ja; }).join(' / '); $('.a .jh').textContent = r.map(function (x) { return x.ko; }).join(' / ') + ' · 줄여서 ' + r.map(function (x) { return x.ab; }).join(', ');
     $('.a .sub').textContent = r.length > 1 ? l.e.m + '월 ' + l.e.d + '일부터 ' + l.e.ko + '예요. 날짜를 고르면 하나로 나와요.' : ''; $('.a .play').setAttribute('data-say', l.ja);
   }
-  function b() { var num = /^(元|원|원년)$/.test(en.value.trim()) ? 1 : +en.value, old = es.value === 'M' && num >= 1 && num <= 5, v = J.toYear(es.value, num), e = J.E.find(function (x) { return x.k === es.value; }); $('.b .jk').textContent = v ? v + '년' : old ? (1867 + num) + '년' : en.value ? '없는 해' : '–'; $('.b .jh').textContent = old ? '이때는 일본이 음력을 써서 날짜는 조금 어긋나요' : v ? (num === 1 ? e.ja + '元年(원년)이라고도 써요' : e.ja + num + '年') : en.value ? e.ko + '에는 그런 해가 없어요.' : '몇 년인지 넣어 주세요.'; }
+  function b() { var num = /^(元|원|원년)$/.test(en.value.trim()) ? 1 : +en.value.normalize('NFKC'), old = es.value === 'M' && num >= 1 && num <= 5, v = J.toYear(es.value, num), e = J.E.find(function (x) { return x.k === es.value; }); $('.b .jk').textContent = v ? v + '년' : old ? (1867 + num) + '년' : en.value ? '없는 해' : '–'; $('.b .jh').textContent = old ? '이때는 일본이 음력을 써서 날짜는 조금 어긋나요' : v ? (num === 1 ? e.ja + '元年(원년)이라고도 써요' : e.ja + num + '年') : en.value ? e.ko + '에는 그런 해가 없어요.' : '몇 년인지 넣어 주세요.'; }
   [y, m, d].forEach(function (x) { x.addEventListener('input', a); }); [es, en].forEach(function (x) { x.addEventListener('input', b); });
   addEventListener('pageshow', function () { a(); b(); }); a(); b();
 })();
