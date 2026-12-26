@@ -22,6 +22,6 @@ export function idiomQuizPage({ url, abs, esc, publisher }) {
 <div class="iq-p"><p class="iq-ph"><b>사자성어 퀴즈</b><span>이름</span></p><ol id="iq-l">${ex.map(([w, , m]) => `<li><b>${w.slice(0, 2)}<i></i><i></i></b><span>${esc(m)}</span></li>`).join('')}</ol></div>
 <details class="iq-d"><summary>정답 보기</summary><ol id="iq-a">${ex.map(([w, h]) => `<li>${w} <span>${h}</span></li>`).join('')}</ol></details></section>
 <h2 id="faq">자주 묻는 것</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>
-<h2>이어서 보기</h2><ul class="chart-links"><li><a href="${url('/idioms/')}">사자성어 ${ALL.length}개 뜻 보기</a></li><li><a href="${url('/hanja/')}">8급·7급 한자 퀴즈</a></li><li><a href="${url('/year-end-greetings/')}">송년회 인사말과 건배사</a></li></ul></article>`;
+<h2>이어서 보기</h2><ul class="chart-links"><li><a href="${url('/idioms/')}">사자성어 ${ALL.length}개 뜻 보기</a></li><li><a href="${url('/proverbs/')}">속담 뒷말 잇기 퀴즈</a></li><li><a href="${url('/hanja/')}">8급·7급 한자 퀴즈</a></li><li><a href="${url('/year-end-greetings/')}">송년회 인사말과 건배사</a></li></ul></article>`;
   return { path: P, title, description, body, nav: '/tools/', jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: abs(P), inLanguage: 'ko', publisher }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };
 }

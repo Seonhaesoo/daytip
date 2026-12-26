@@ -28,7 +28,7 @@
   }
   function finish() {
     var ok = qs.length - wrong.length; show(end);
-    end.innerHTML = '<p class="kq-score"><b>' + ok + '</b> / ' + qs.length + '</p><p>' + (wrong.length ? '틀린 글자예요. 한 번 더 보고 다시 풀어 보세요.' : '모두 맞혔어요. 범위를 넓혀 볼까요?') + '</p>' + (wrong.length ? '<ul class="kq-w">' + wrong.map(function (x) { return '<li><b' + (hz ? '' : ' lang="ja"') + '>' + x[0] + '</b>' + label(x) + '</li>'; }).join('') + '</ul>' : '') + '<p class="kq-btns">' + (wrong.length ? '<button type="button" class="btn" data-again="w">틀린 것만 다시</button>' : '') + '<button type="button" class="btn ghost" data-again="s">새로 풀기</button></p>';
+    end.innerHTML = '<p class="kq-score"><b>' + ok + '</b> / ' + qs.length + '</p><p>' + (wrong.length ? '틀린 문제예요. 한 번 더 보고 다시 풀어 보세요.' : '모두 맞혔어요. 범위를 넓혀 볼까요?') + '</p>' + (wrong.length ? '<ul class="kq-w">' + wrong.map(function (x) { return '<li><b' + (hz ? '' : ' lang="ja"') + '>' + x[0] + '</b>' + label(x) + '</li>'; }).join('') + '</ul>' : '') + '<p class="kq-btns">' + (wrong.length ? '<button type="button" class="btn" data-again="w">틀린 것만 다시</button>' : '') + '<button type="button" class="btn ghost" data-again="s">새로 풀기</button></p>';
   }
   box.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;

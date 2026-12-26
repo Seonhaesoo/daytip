@@ -5,7 +5,7 @@ const law = (x) => x[3] || globalThis.KanaRead.read(x[1], {}).law;
 const pack = (l) => l.map((x) => [x[0], x[1], law(x), x[2]]);
 export const JNAMES = { g: pack(GIRL), b: pack(BOY), s: pack(SUR) };
 export function jnamesPage({ url, abs, esc, publisher }) {
-  const P = '/japanese-names/', title = '일본 이름 모음 — 여자 이름, 남자 이름, 성씨와 뜻', description = `일본 여자 이름 ${GIRL.length}개, 남자 이름 ${BOY.length}개, 성씨 ${SUR.length}개를 한자, 읽는 법, 한글 표기, 뜻과 함께 모았어요. 버튼을 누르면 어울리는 일본 이름을 무작위로 뽑아 드려요.`;
+  const P = '/japanese-names/', title = '일본 이름 모음·생성기 — 여자 이름, 남자 이름, 일본 성씨와 뜻', description = `일본 여자 이름 ${GIRL.length}개, 남자 이름 ${BOY.length}개, 성씨 ${SUR.length}개를 한자, 읽는 법, 한글 표기, 뜻과 함께 모았어요. 버튼을 누르면 어울리는 일본 이름을 무작위로 뽑아 드려요.`;
   const faq = [['일본 이름은 성과 이름 중 무엇이 먼저인가요?', '한국처럼 성이 먼저입니다. 田中 美咲는 다나카가 성, 미사키가 이름입니다.'],
     ['처음 만난 사람은 어떻게 부르나요?', '성에 さん(상)을 붙여 田中さん(다나카 상)처럼 부릅니다. 이름만 부르는 것은 아주 친한 사이에서 합니다.'],
     ['같은 한자인데 왜 다르게 읽나요?', '일본 이름의 한자는 읽는 법이 여러 가지입니다. 大翔는 히로토로도, 하루토로도 읽습니다. 그래서 서류에는 읽는 법을 따로 적는 칸이 있습니다. 이 표에는 자주 쓰는 읽기를 하나씩 적었습니다.'],

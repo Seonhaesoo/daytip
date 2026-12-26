@@ -152,3 +152,10 @@ body:has(.ks) main,body:has(.ks) main .wrap{margin:0;padding:0;max-width:none}
 .cj-h{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.cj-h span{text-align:center;font-size:13.5px;line-height:1.4;word-break:keep-all}.cj-h b{display:block;font:400 36px/1.35 "Batang","Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif}
 .cj-m{margin:8px 0 0;font-size:15px;line-height:1.6;color:var(--ink2)}
 @media(min-width:760px){.cj-h{grid-template-columns:repeat(8,1fr)}.cj-l li{contain-intrinsic-size:auto 150px}}
+.pv .idm-l b{display:block;margin:0;font-size:17px;line-height:1.5;word-break:keep-all}
+.pv-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pv-l li{padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.pv-k{margin:0 0 6px;font-weight:700}.pv-r{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0 0;border-top:1px solid var(--line)}.pv-r+.pv-r{margin-top:8px}
+.pv-r p{margin:0;line-height:1.5}.pv-r small{display:block;font-size:12px;color:var(--dim)}.pv-r b{font-size:19px;margin-right:10px}.pv-r span{color:var(--acc2);font-size:14px}
+.pv-r .play{min-width:44px;min-height:40px;justify-content:center;padding:0}.pv-r .play.tts::after{content:none}
+@media(min-width:760px){.pv-l{grid-template-columns:1fr 1fr}}
+.pv-r span{display:block}.pv-r .play{padding:0 10px}
