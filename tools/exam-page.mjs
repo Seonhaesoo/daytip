@@ -38,6 +38,8 @@ export function examPage({ url, abs, esc, publisher, today }) {
 <p>접수는 <a href="https://www.hsk.or.kr/" rel="nofollow noopener" target="_blank">HSK한국사무국</a>에서 해요. 고시장 사정으로 지역이 바뀔 수 있어요.</p>
 <h2 id="jlpt">JLPT (일본어능력시험)</h2>
 <p>${Y}년 한국 일정은 아직 공고되지 않았어요. 나오면 여기에 적을게요. 공고는 <a href="https://www.jlpt.or.kr/" rel="nofollow noopener" target="_blank">JLPT 서울실시위원회</a>에 먼저 올라와요.</p>
+<h2 id="hanja">한자능력검정시험 (한국어문회)</h2>
+<p>제1·2회 수시 시험은 ${Y}년 1월 16일(토)이에요. 접수는 1월 4일~8일에 인터넷으로만 받고, 합격자는 2월 5일에 발표해요. 정기 시험 일정은 아직 나오지 않았어요. 접수는 <a href="https://www.hanja.re.kr/" rel="nofollow noopener" target="_blank">한국어문회</a>에서 해요. 급수 글자는 <a href="${url('/hanja/')}">8급·7급 한자</a>에서 볼 수 있어요.</p>
 <div class="tw"><table><thead><tr><th>지난 시험</th><th>접수</th><th>성적</th></tr></thead><tbody><tr><th>2026년 2회<br>12월 6일(일)</th><td><small>일반</small>9월 1일~20일<small>추가</small>9월 28일~10월 4일</td><td>2027년 1월 말</td></tr></tbody></table></div>
 <h2 id="faq">자주 묻는 것</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>
 <p class="note">HSK한국사무국과 JLPT 서울실시위원회 안내를 보고 적었어요. 2026년 12월 27일에 확인했어요. 접수 전에 접수처 화면을 한 번 더 보세요.</p>

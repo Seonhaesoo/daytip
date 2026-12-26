@@ -119,3 +119,8 @@ body:has(.ks) main,body:has(.ks) main .wrap{margin:0;padding:0;max-width:none}
 /* 한자 연습장 첫 칸: 훈음이 길어 글자와 겹치지 않게 아래 한 줄로 */
 .hz .ks-r .m b{font-size:5.6cqw;transform:translateY(-1cqw)}.hz .ks-page.small .ks-r .m b{font-size:3.7cqw;transform:translateY(-.8cqw)}
 .hz .ks-r small{left:0;right:0;top:auto;bottom:.4cqw;text-align:center;white-space:nowrap;font-size:1.7cqw;letter-spacing:-.03em;color:#333}.hz .ks-page.small .ks-r small{font-size:1.25cqw}
+.idm-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}@media(min-width:640px){.idm-l{grid-template-columns:1fr 1fr}}
+.idm-l li{padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}.idm-l li[hidden]{display:none}
+.idm-l b{font-size:19px;margin-right:9px}.idm-l span{color:var(--acc2);font-size:17px;white-space:nowrap}.idm-l p{margin:3px 0 0;font-size:15px;line-height:1.55;color:var(--ink2)}
+.idm-w dt{font-weight:700;margin-top:12px}.idm-w dd{margin:2px 0 0;line-height:1.7}
+.idm .kq-q{font-size:34px;line-height:1.4;word-break:keep-all}.idm .kq-q.ko{font-size:21px}.idm .kq-a button,.idm .kq-a .big{font-size:16px;line-height:1.45;padding:10px;word-break:keep-all}.idm .kq-a .big{font-size:20px}

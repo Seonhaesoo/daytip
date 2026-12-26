@@ -2,7 +2,7 @@
 (function () {
   var box = document.getElementById('kq'); if (!box) return;
   var ALL = JSON.parse(document.getElementById('kq-data').textContent), st = { kind: 'hira', set: 'base', dir: 'read', n: '10' };
-  var first = box.querySelector('[data-o=set]'), hz = !box.querySelector('[data-o=kind]'); st.set = first.getAttribute('data-v');
+  var first = box.querySelector('[data-o=set]'), hz = !box.querySelector('[data-o=kind]'); st.set = first.getAttribute('data-v'); st.dir = box.querySelector('[data-o=dir]').getAttribute('data-v');
   var $ = function (s) { return box.querySelector(s); }, start = $('.kq-start'), play = $('.kq-play'), end = $('.kq-end'), qs = [], at = 0, wrong = [], pool = [], locked = false;
   var kata = function (s) { return s.replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 96); }); };
   var mix = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
@@ -12,15 +12,15 @@
     pool = [];
     ALL.forEach(function (x) {
       if (st.set !== 'all' && x[3] !== st.set) return;
-      if (st.kind !== 'kata') pool.push([x[0], x[1], x[2], 'h']);
+      if (st.kind !== 'kata') pool.push([x[0], x[1], x[2], 'h', x[4]]);
       if (st.kind !== 'hira') pool.push([kata(x[0]), x[1], x[2], 'k']);
     });
   }
   function begin(list) { qs = list; at = 0; wrong = []; show(play); ask(); }
   function ask() {
-    var q = qs[at], seen = {}, opts = [q]; seen[label(q)] = 1; locked = false;
+    var q = qs[at], seen = {}, opts = [q]; seen[label(q)] = 1; if (q[4]) seen['#' + q[4]] = 1; locked = false;
     /* 보기는 같은 종류 글자에서, 소리가 겹치지 않게(じ·ぢ) */
-    mix(pool.filter(function (x) { return x[3] === q[3]; })).some(function (x) { if (!seen[label(x)]) { seen[label(x)] = 1; opts.push(x); } return opts.length === 4; });
+    mix(pool.filter(function (x) { return x[3] === q[3]; })).some(function (x) { if (!seen[label(x)] && !(x[4] && seen['#' + x[4]])) { seen[label(x)] = 1; opts.push(x); } return opts.length === 4; });
     $('.kq-n').textContent = (at + 1) + ' / ' + qs.length;
     var read = st.dir === 'read', el = $('.kq-q'); el.textContent = read ? q[0] : label(q); el.className = 'kq-q' + (read ? '' : ' ko'); el.lang = read && !hz ? 'ja' : 'ko';
     $('.kq-say').textContent = '';
@@ -41,7 +41,7 @@
     var q = qs[at], right = b.getAttribute('data-k') === q[0];
     Array.prototype.forEach.call($('.kq-a').children, function (x) { if (x.getAttribute('data-k') === q[0]) x.className += ' ok'; else if (x === b) x.className += ' no'; });
     if (!right) wrong.push(q);
-    $('.kq-say').textContent = right ? '맞았어요' : (hz ? q[0] + ' ' + label(q) : q[0] + '는 ' + label(q) + '예요');
+    $('.kq-say').textContent = right ? '맞았어요' : (hz ? q[0] + (q[0].length > 1 ? ': ' : ' ') + label(q) : q[0] + '는 ' + label(q) + '예요');
     var mine = qs, now = at;
     setTimeout(function () { if (qs !== mine || at !== now || play.hidden) return; at++; if (at < qs.length) ask(); else finish(); }, right ? 550 : 1700);
   });
