@@ -1,0 +1,2 @@
+.en .jk{letter-spacing:.02em;font-size:clamp(25px,8vw,38px)}.en .warn{margin:6px 0 0;color:var(--warn);font-size:14px}.en .warn:empty{display:none}.en .pr button i{font-size:16px;font-weight:700}.en .pr button{min-width:64px}
+.en .forms{display:grid;grid-template-columns:auto 1fr auto;gap:0 12px;align-items:center;margin:0}.en .forms dt{color:var(--ink2);font-size:14px}.en .forms dd{margin:0;font-weight:700;overflow-wrap:anywhere}.en .forms dt,.en .forms dd{padding:10px 0;border:0}.en .forms .btn{min-height:44px;padding:4px 14px;font-size:14px}
