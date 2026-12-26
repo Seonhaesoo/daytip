@@ -1,0 +1,11 @@
+.kr textarea{display:block;width:100%;padding:10px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:22px;font-weight:700;line-height:1.45;resize:vertical}
+.kr textarea.long{font-size:17px;font-weight:400}
+.kr .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 0}.kr .seg button{min-height:42px;padding:6px 8px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}.kr .seg button[aria-pressed=true]{background:var(--ink-bg);border-color:var(--ink-bg);color:#fff;font-weight:700}
+.kr .jk{margin-top:12px;white-space:pre-line;word-break:keep-all}.kr .jk.mid{font-size:24px}.kr .jk.long{font-size:18px;line-height:1.6}
+.kr .acts{margin:8px 0 0}
+.kr mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.kr .tips p{margin:10px 0 0;font-size:14px;color:var(--ink2);line-height:1.5}
+.krs{margin:12px 0 0}.krs div{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.krs dt{font-size:14px;color:var(--dim);word-break:keep-all;line-height:1.35}.krs dd{margin:0;font-size:17px;overflow-wrap:anywhere;white-space:pre-line}.krs .btn{min-height:40px;padding:4px 14px;font-size:14px}
+.kph{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 20px}.kph button{padding:10px 12px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.kph b{display:block;overflow-wrap:anywhere}.kph small{color:var(--dim);font-size:13px}
+.kr .cmp small{display:block;color:var(--dim);font-weight:400}
+@media(min-width:640px){.kph{grid-template-columns:repeat(3,1fr)}}

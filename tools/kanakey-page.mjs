@@ -24,7 +24,7 @@ export function kanakeyPage({ url, abs, esc, publisher }) {
 <h2>자주 쓰는 말</h2><div class="kph">${PH.map(([j, k]) => `<button type="button" data-w="${j}"><b lang="ja">${j}</b><small>${k}</small></button>`).join('')}</div>
 <h2>헷갈리는 영문 자판</h2><div class="kro">${RO.map(([k, r]) => `<span><b lang="ja">${k}</b>${r}</span>`).join('')}</div>
 <h2 id="faq">자주 묻는 것</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>
-<h2>같이 보면 좋아요</h2><ul class="chart-links"><li><a href="${url('/kana/')}">히라가나·가타카나 표</a></li><li><a href="${url('/japanese-name/')}">한글 이름 일본어로 바꾸기</a></li><li><a href="${url('/numbers/')}">일본어·중국어 숫자 읽기</a></li></ul></article>`;
+<h2>같이 보면 좋아요</h2><ul class="chart-links"><li><a href="${url('/kana-reader/')}">일본어 발음 한글로 바꾸기</a></li><li><a href="${url('/kana/')}">히라가나·가타카나 표</a></li><li><a href="${url('/japanese-name/')}">한글 이름 일본어로 바꾸기</a></li><li><a href="${url('/numbers/')}">일본어·중국어 숫자 읽기</a></li></ul></article>`;
   const title = '일본어 키보드 — 설치 없이 히라가나·가타카나 입력하고 복사';
   const description = '영문 자판으로 치거나 가나 자판을 눌러 일본어를 써요. 히라가나와 가타카나를 바로 바꾸고, 읽는 소리를 듣고, 복사해서 붙여 넣으세요.';
   return { path: P, title, description, body, jsonld: [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: '일본어 키보드', description, url: abs(P), inLanguage: 'ko', applicationCategory: 'UtilitiesApplication', operatingSystem: 'All', offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' }, publisher }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };

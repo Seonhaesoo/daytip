@@ -22,6 +22,7 @@ import { cnamePage } from './cname-page.mjs';
 import { enamePage } from './ename-page.mjs';
 import { eraPage } from './era-page.mjs';
 import { kanakeyPage } from './kanakey-page.mjs';
+import { kanareadPage, kanaDic } from './kanaread-page.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -462,7 +463,7 @@ ${meta.intro ? `<p class="lead">${esc(meta.intro)}</p>` : ''}
 <div class="bar" role="img" aria-label="공개 ${pct}%"><i style="width:${pct}%"></i><i class="me" style="width:0"></i></div>
 <p class="hint"><span>매일 아침 한 편씩 더해집니다.${lessons[lang].length ? ' 공부한 수업은 체크해 두세요 — 이 기기에만 저장됩니다.' : ''}</span>${first ? `<a class="btn sm" href="${url(`/${first.post.slug}/`)}" data-continue="${continueData(lang)}" data-base="${url('/')}">1일차부터 시작하기</a>` : ''}</p>
 </div>
-<nav class="hub-tools" aria-label="공부 도구"><a href="${url(`/vocabulary/${lang === 'zh' ? 'chinese' : 'japanese'}/`)}">${L.name} 단어장 ${vocab.filter((v) => v.lang === lang).length}개</a><a href="${url(lang === 'zh' ? '/pinyin/' : '/kana/')}">${lang === 'zh' ? '병음·성조표' : '히라가나·가타카나표'}</a><a href="${url('/numbers/')}">숫자 읽기</a>${lang === 'ja' ? `<a href="${url('/japanese-name/')}">내 이름 일본어로</a><a href="${url('/japanese-keyboard/')}">일본어 키보드</a><a href="${url('/japanese-era/')}">일본 연호 변환</a>` : `<a href="${url('/chinese-name/')}">내 이름 중국어로</a>`}<a href="${url(catPath(catById.get(lang === 'zh' ? 24 : 25)))}">최신순 글 목록</a>${reviews[lang].length ? `<a href="#reviews">주간 복습 ${reviews[lang].length}편</a>` : ''}</nav>
+<nav class="hub-tools" aria-label="공부 도구"><a href="${url(`/vocabulary/${lang === 'zh' ? 'chinese' : 'japanese'}/`)}">${L.name} 단어장 ${vocab.filter((v) => v.lang === lang).length}개</a><a href="${url(lang === 'zh' ? '/pinyin/' : '/kana/')}">${lang === 'zh' ? '병음·성조표' : '히라가나·가타카나표'}</a><a href="${url('/numbers/')}">숫자 읽기</a>${lang === 'ja' ? `<a href="${url('/japanese-name/')}">내 이름 일본어로</a><a href="${url('/kana-reader/')}">일본어 발음 한글로</a><a href="${url('/japanese-keyboard/')}">일본어 키보드</a><a href="${url('/japanese-era/')}">일본 연호 변환</a>` : `<a href="${url('/chinese-name/')}">내 이름 중국어로</a>`}<a href="${url(catPath(catById.get(lang === 'zh' ? 24 : 25)))}">최신순 글 목록</a>${reviews[lang].length ? `<a href="#reviews">주간 복습 ${reviews[lang].length}편</a>` : ''}</nav>
 ${sections.map((s) => { const n = s.items.filter((x) => x.kind === 'lesson').length; const planned = s.to && s.from ? s.to - s.from + 1 : null; return `<section>
 <h2>${esc(s.title)}<small>${s.from && s.to && s.title !== '그 밖의 수업' ? `${s.from}~${s.to}일차 · ` : ''}${n}${planned ? `/${planned}` : ''}편</small></h2>
 ${s.desc ? `<p>${esc(s.desc)}</p>` : ''}
@@ -637,6 +638,7 @@ main,main .wrap{margin:0;padding:0;max-width:none}
 <p class="lead chart-intro">글자를 누르면 브라우저의 일본어 <b>기계 음성</b>으로 읽어 줍니다 — 모든 글자를 같은 목소리로 들을 수 있게 했어요. 기계 음성은 기기에 따라 억양이 조금씩 다르니 참고만 하세요. 낱말 단위 발음은 <a href="${url('/vocabulary/japanese/')}">일본어 단어장</a>에 있습니다.</p>
 <div class="legend"><span>글자 아래는 로마자 · 한국어 읽기(가까운 소리)</span><button type="button" class="btn ghost sm js-only" onclick="window.print()" hidden>인쇄하기</button></div>
 <p class="tts-note" hidden></p>
+<p class="note">낱말이나 문장은 <a href="${url('/kana-reader/')}">일본어 발음 한글로 바꾸기</a>에 붙여 넣으면 한 번에 읽어 드려요.</p>
 <h2 id="hiragana">히라가나 ひらがな</h2>
 <h3>청음 — 기본 46자</h3>${kanaGrid(GOJUON, false)}
 <h3>탁음·반탁음 — 점 두 개(゛)와 동그라미(゜)</h3>${kanaGrid(DAKUTEN, false)}
@@ -716,6 +718,10 @@ ${kanaLessons.length ? `<li>글자별 자세한 설명은 수업에서: ${kanaLe
   const kk = kanakeyPage({ url, abs, esc, publisher });
   write(`${kk.path}index.html`, shell({ ...kk, js: true, extraHead: `<style>${src('kanakey.css')}</style>`, extraFoot: `<script>${src('jname.js')}</script><script>${src('kanakey.js')}</script><script>${src('kanakey-ui.js')}</script>` }));
   sitemap.push({ loc: kk.path, lastmod: '2026-12-26T20:00:00', priority: '0.8' });
+  /* 일본어 발음 한글로 (/kana-reader/) — 한자말은 공개된 수업 낱말의 읽기를 쓴다 */
+  const kr = kanareadPage({ url, abs, esc, publisher });
+  write(`${kr.path}index.html`, shell({ ...kr, js: true, extraHead: `<style>${src('jname.css')}${src('kanaread.css')}</style>`, extraFoot: `<script type="application/json" id="kr-dic">${JSON.stringify(kanaDic(vocab.filter((v) => v.lang === 'ja'))).replace(/</g, '\\u003c')}</script><script>${src('kanakey.js')}</script><script>${src('numbers.js')}</script><script>${src('kanaread.js')}</script><script>${src('kanaread-ui.js')}</script>` }));
+  sitemap.push({ loc: kr.path, lastmod: '2026-12-26T20:30:00', priority: '0.8' });
 }
 
 /* ---------- 병음표 (/pinyin/) ---------- */
@@ -899,7 +905,7 @@ write('/.nojekyll', '');
       return `<figure class="adm-chart card"><figcaption>${label}<small>점선 = 가장 많은 날 ${num(max)}${unit}</small></figcaption><div class="plot"><svg viewBox="0 0 ${W * 30} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`최근 30일 ${label} 막대그래프. ${read}. 날짜별 숫자는 아래 표에 있습니다.`)}">${bars}</svg></div><div class="ax"><span>${fmtMD(series[0].date)}</span><span>${fmtMD(series[15].date)}</span><span>${fmtMD(series[29].date)}</span></div><p class="read" data-default="${esc(read)}">${read}</p></figure>`;
     };
     /* 많이 본 페이지 — 주소를 글 제목으로 푼다. dist/ 에 실제로 있는 주소만 링크를 건다(옛 주소·오타 주소는 글자로만) */
-    const titleByPath = new Map([['/', '홈'], ['/vocabulary/', '단어장'], ['/vocabulary/chinese/', '중국어 단어장'], ['/vocabulary/japanese/', '일본어 단어장'], ['/kana/', '히라가나·가타카나 표'], ['/pinyin/', '병음·성조표'], ['/new-year-greetings/', '새해 인사말'], ['/numbers/', '숫자 읽기'], ['/japanese-name/', '내 이름 일본어로'], ['/chinese-name/', '내 이름 중국어로'], ['/english-name/', '영문 이름'], ['/japanese-era/', '일본 연호 변환'], ['/japanese-keyboard/', '일본어 키보드'], ['/life/', '생활정보'], ['/travel-phrases/', '여행 회화 모음'], ['/admin/', '관리 현황'], ['/chinese-course/', '중국어 과정 목차'], ['/japanese-course/', '일본어 과정 목차']]);
+    const titleByPath = new Map([['/', '홈'], ['/vocabulary/', '단어장'], ['/vocabulary/chinese/', '중국어 단어장'], ['/vocabulary/japanese/', '일본어 단어장'], ['/kana/', '히라가나·가타카나 표'], ['/pinyin/', '병음·성조표'], ['/new-year-greetings/', '새해 인사말'], ['/numbers/', '숫자 읽기'], ['/japanese-name/', '내 이름 일본어로'], ['/chinese-name/', '내 이름 중국어로'], ['/english-name/', '영문 이름'], ['/japanese-era/', '일본 연호 변환'], ['/japanese-keyboard/', '일본어 키보드'], ['/kana-reader/', '일본어 발음 한글로'], ['/life/', '생활정보'], ['/travel-phrases/', '여행 회화 모음'], ['/admin/', '관리 현황'], ['/chinese-course/', '중국어 과정 목차'], ['/japanese-course/', '일본어 과정 목차']]);
     for (const c of liveCats) titleByPath.set(catPath(c), `${catName(c)} 글 목록`);
     for (const p of pages) if (!titleByPath.has(`/${p.slug}/`)) titleByPath.set(`/${p.slug}/`, text(p.title));
     for (const p of posts) titleByPath.set(`/${p.slug}/`, text(p.title));
