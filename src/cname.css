@@ -1,0 +1,6 @@
+.cn .jk{letter-spacing:.06em}.cpy{margin:0;font-size:21px;font-weight:700;color:var(--acc)}.tr{margin:2px 0 0;color:var(--dim);font-size:14px}.tr:empty{display:none}
+.pk{margin:16px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}.pq{margin:0 0 8px;font-weight:700}
+.pr{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px}.pr>b{flex:none;width:44px;padding:12px 0 0;font-size:17px}.pr>span{display:flex;flex-wrap:wrap;gap:6px}
+.pr button{min-width:58px;min-height:54px;padding:4px 8px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;line-height:1.3;cursor:pointer}
+.pr button i{display:block;font-style:normal;font-size:21px}.pr button small{display:block;font-size:12.5px;color:var(--ink2)}
+.pr button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}

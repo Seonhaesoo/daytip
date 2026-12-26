@@ -23,7 +23,7 @@ export function jnamePage({ url, abs, esc, publisher }) {
 <div class="card jcard intro"><h2>이렇게 소개해요</h2><p class="jk2" lang="ja"><span data-n>${ex.kana}</span>と申します。</p><p class="jh"><span data-h>${J.read(ex.kana)}</span>토 모-시마스 · <span data-o>김민수라고</span> 합니다</p><button type="button" class="play tts" data-intro data-say="${ex.kana}と申します。" data-lang="ja-JP">듣기</button></div>
 <h2>성씨는 이렇게 적어요</h2>
 <div class="tw"><table class="cmp jt"><thead><tr><th>성</th><th>일본어</th><th>중국어</th></tr></thead><tbody>${SEI.map(([k, h, p, s]) => { const a = J.name(`${k} 민`).a; return `<tr><th>${k} <small>${h}</small></th><td><b lang="ja">${a}</b>${say(a, 'ja-JP')}</td><td><b lang="zh-CN">${s || h}</b>${say(s || h, 'zh-CN')}<small>${p}</small></td></tr>`; }).join('')}</tbody></table></div>
-<p class="note">한자가 다른 성도 있어요. 중국어 이름은 소리가 아니라 <b>내 이름의 한자</b>를 중국어로 읽어요. 그래서 한자를 알아야 바꿀 수 있어요.</p>
+<p class="note">한자가 다른 성도 있어요. 중국어 이름은 소리가 아니라 <b>내 이름의 한자</b>를 중국어로 읽어요. 그래서 한자를 알아야 바꿀 수 있어요. <a href="${url('/chinese-name/')}">내 이름 중국어로 바꾸기</a></p>
 <h2 id="faq">자주 묻는 것</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>
 <h2>같이 보면 좋아요</h2><ul class="chart-links"><li><a href="${url('/kana/')}">히라가나·가타카나 표</a></li><li><a href="${url('/japanese-day-29-watashi-wa-desu/')}">나는 ~입니다, 일본어로 말하기</a></li><li><a href="${url('/numbers/')}">일본어·중국어 숫자 읽기</a></li></ul></article>`;
   const title = '한글 이름 일본어로 변환 — 가타카나 이름 쓰기와 발음';
