@@ -51,6 +51,15 @@ jobs:
         env:
           BASE_PATH: ""
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+      - name: 큰 그림을 가볍게(WebP)
+        # 원본 PNG 는 그대로 두고 WebP 를 곁들인다. 실패해도 PNG 로 나가니 배포는 계속한다
+        timeout-minutes: 8
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y --no-install-recommends webp || (sudo apt-get update && sudo apt-get install -y --no-install-recommends webp)
+          node tools/webp.mjs
+        env:
+          BASE_PATH: ""
       - name: Check links
         run: node tools/check-links.mjs
         env:
