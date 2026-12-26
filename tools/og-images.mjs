@@ -1,0 +1,7 @@
+/* 도구 쪽 대표 그림 만들기 — 새 도구를 tools-list.mjs 에 넣은 뒤 이 PC에서 node tools/og-images.mjs (크롬 필요). 결과 public/og/ 는 커밋한다 */
+import { createRequire } from 'module';import fs from 'fs';const { chromium } = createRequire('C:/개발/MOMJA/package.json')('playwright');
+const {TOOLS}=await import('file:///C:/개발/DAYTIP/tools/tools-list.mjs');const O='C:/개발/DAYTIP/public/og/';fs.mkdirSync(O,{recursive:true});
+const b=await chromium.launch({channel:'chrome'});const list=[...TOOLS,['/','일본어·중국어','이름 바꾸기, 기본 회화, 히라가나 표','데'],['/tools/','일본어·중국어 도구','설치 없이 바로 쓰세요','あ']];
+const p=await b.newPage({viewport:{width:1200,height:630}});
+for(const [u,t,s,g] of list){await p.setContent(`<body style="margin:0;width:1200px;height:630px;background:#fffdf9;font-family:'Malgun Gothic';color:#1d2430;display:flex;align-items:center;gap:56px;padding:0 80px;box-sizing:border-box;border-bottom:18px solid #b07a2a;word-break:keep-all"><div style="flex:none;width:300px;height:300px;border-radius:56px;background:#f3e4c6;color:#8c6423;display:grid;place-items:center;font:800 ${g.length>1?120:180}px 'Yu Gothic','Malgun Gothic'">${g}</div><div><div style="font-size:${t.length>10?66:78}px;font-weight:800;line-height:1.25">${t}</div><div style="font-size:36px;color:#66707c;margin-top:20px">${s}</div><div style="font-size:30px;font-weight:800;color:#b07a2a;margin-top:44px">데이팁 daytip.kr</div></div>`);await p.screenshot({path:O+(u.replace(/\//g,'')||'home')+'.png'})}
+await b.close();console.log(list.length,fs.readdirSync(O).reduce((a,f)=>a+fs.statSync(O+f).size,0)/1024|0,'KB');

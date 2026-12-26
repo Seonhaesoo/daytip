@@ -97,3 +97,16 @@ body:has(.ks) main,body:has(.ks) main .wrap{margin:0;padding:0;max-width:none}
 .ex td small{display:block;font-size:12px;color:var(--dim);margin-top:4px}.ex td small:first-child{margin-top:0}
 .ex em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--ok);margin-top:3px}.ex em.off{color:var(--dim)}.ex .past{opacity:.55}
 @media(max-width:420px){.ex table{font-size:14px}.ex th,.ex td{padding:8px 7px}}
+.it h2{font-size:20px;margin:30px 0 12px}.it h3{font-size:16px;margin:16px 0 8px}
+.it-f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.it-f label{font-size:13px;font-weight:700;color:var(--dim);min-width:0}
+.it-f input,.it-f select,.it-h select{display:block;width:100%;min-height:46px;margin-top:3px;padding:8px 12px;font:inherit;font-size:16px;font-weight:500;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink)}
+@media(min-width:640px){.it-f{grid-template-columns:repeat(5,1fr)}}
+.it-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font-size:13px;font-weight:700;color:var(--dim)}.it-h[hidden]{display:none}.it-h select{width:auto;flex:1 1 90px;margin:0;font-size:15px}
+#it-o ol{list-style:none;margin:0 0 14px;padding:0;border-top:1px solid var(--line)}
+#it-o li{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+#it-o li p{margin:0;grid-column:1;line-height:1.5}#it-o .w{font-size:20px;font-weight:700}#it-o .rd{font-size:14px;color:var(--dim)}#it-o .rd b{display:block;color:var(--acc2);font-weight:600}#it-o .ko{font-size:14px;color:var(--ink2)}
+#it-o li .play{grid-column:2;grid-row:1/span 3;min-width:46px;min-height:42px;justify-content:center;padding:0}#it-o li .play.tts::after{content:none}
+#it-o .kq-btns .play{min-height:46px;padding:6px 16px;font-size:15px}
+.it-ex{display:grid;gap:4px 20px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}.it-ex p{margin:0;line-height:1.8}.it-ex p:first-child{font-weight:700}.it-ex p+p{font-size:14px;color:var(--dim);line-height:2.1}
+@media(min-width:640px){.it-ex{grid-template-columns:1fr 1fr}}
+.w,.g{line-break:strict}
