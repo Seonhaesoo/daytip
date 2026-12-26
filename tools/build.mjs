@@ -722,6 +722,7 @@ function pyCell(sym, hanzi, py, extraTop = '') {
 <p class="lead chart-intro">칸을 누르면 보기 글자를 읽어 줍니다. 수업에서 그 글자 하나를 따로 읽은 녹음이 있으면 그 녹음을(${recCount}칸), 없으면 브라우저의 중국어 <b>기계 음성</b>을 씁니다 — 기계 음성은 성조가 뭉개질 수 있으니 녹음(초록 점)을 우선 들으세요. 낱말 전체는 <a href="${url('/vocabulary/chinese/')}">중국어 단어장</a>에.</p>
 <div class="legend"><span class="py rec" style="min-height:0;padding:2px 8px;pointer-events:none;flex-direction:row;gap:4px"><span class="s" style="font-size:14px">b</span></span>초록 점 = 수업 녹음 · <span class="py" style="min-height:0;padding:2px 8px;pointer-events:none;flex-direction:row"><span class="s" style="font-size:14px">p</span></span>점 없음 = 기계 음성</div>
 <p class="tts-note" hidden></p>
+<section class="card pyt" hidden style="padding:16px;margin:0 0 20px"><h2 style="margin:0 0 6px" id="type">성조 붙여 쓰기</h2><p class="note" style="margin:0 0 8px">음절 뒤에 성조 숫자를 치세요. ü는 v로 칩니다.</p><div style="display:flex;gap:8px"><input value="ni3 hao3" aria-label="병음과 성조 숫자" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:0;height:48px;padding:0 12px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:18px"><button type="button" class="btn" data-copy style="min-height:48px">복사</button></div><output lang="zh-Latn" style="display:block;margin:10px 0 0;font-size:26px;font-weight:700;min-height:1.5em;overflow-wrap:anywhere">nǐ hǎo</output></section>
 <h2 id="tones">성조 — 같은 ma 가 네 가지 말이 됩니다</h2>
 <div class="tone-row">${TONES.map(([py, h, desc, mark]) => pyCell(py, h, desc, `<span class="mark" aria-hidden="true">${mark}</span>`)).join('')}</div>
 <p class="note">경성(가볍게 떨어뜨리는 소리)은 부호 없이 적습니다: 吗 ma, 的 de. 3성이 둘 이어지면 앞 3성은 2성으로 읽습니다(你好 nǐ hǎo → ní hǎo).</p>
@@ -768,7 +769,7 @@ ${soundLessons.length ? `<h2>발음 수업</h2><ul class="chart-links">${soundLe
     ['성조 부호는 어느 글자 위에 찍나요?', 'a가 있으면 a에, 없으면 o나 e에, iu·ui는 뒤 글자에 찍습니다.'],
     ['你好는 왜 ní hǎo로 읽나요?', '3성이 두 번 이어지면 앞의 3성을 2성으로 읽는 규칙 때문입니다. 적을 때는 보통 nǐ hǎo로 그대로 씁니다.']];
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
-  write('/pinyin/index.html', shell({ path: '/pinyin/', title: '중국어 병음표·성조표 — 발음 듣기와 성조 변화', description, body: body.replace('</article>', `<h2 id="faq">자주 묻는 것</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></article>`), nav: '/pinyin/', js: true, jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: '병음·성조표', description, url: abs('/pinyin/'), inLanguage: 'ko', publisher }, faqLd] }));
+  write('/pinyin/index.html', shell({ extraFoot: `<script>${fs.readFileSync(new URL('../src/pytone.js', import.meta.url), 'utf8')}</script>`, path: '/pinyin/', title: '중국어 병음표·성조표 — 발음 듣기와 성조 변화', description, body: body.replace('</article>', `<h2 id="faq">자주 묻는 것</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></article>`), nav: '/pinyin/', js: true, jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: '병음·성조표', description, url: abs('/pinyin/'), inLanguage: 'ko', publisher }, faqLd] }));
   sitemap.push({ loc: '/pinyin/', lastmod: lessons.zh.map((x) => x.post.date).sort().pop(), priority: '0.7' });
 }
 
