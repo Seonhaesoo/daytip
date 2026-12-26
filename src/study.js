@@ -18,6 +18,13 @@
     var n = el.closest('[data-note-target]') ? document.querySelector(el.closest('[data-note-target]').getAttribute('data-note-target')) : document.querySelector('.tts-note');
     if (n) { n.textContent = msg; n.hidden = false; }
   }
+  /* 같은 나라 음성을 먼저, 없으면 같은 언어. 홍콩 음성(광둥어)은 중국어로 치지 않는다 */
+  function pickVoice(lang) {
+    var list = 'speechSynthesis' in window && speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+    var code = function (x) { return (x.lang || '').replace('_', '-').toLowerCase(); }, want = lang.toLowerCase();
+    return list.filter(function (x) { return code(x).indexOf(want) === 0; })[0]
+      || list.filter(function (x) { return code(x).indexOf(want.slice(0, 2)) === 0 && !/^zh-(hk|mo|hant-hk)/.test(code(x)); })[0] || null;
+  }
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-src],[data-say]');
     if (!el) return;
@@ -37,12 +44,20 @@
     var u = new SpeechSynthesisUtterance(say);
     u.lang = el.getAttribute('data-lang') || 'ja-JP'; u.rate = 0.8;
     var voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
-    var v = voices.filter(function (x) { return x.lang && x.lang.replace('_', '-').toLowerCase().indexOf(u.lang.slice(0, 2).toLowerCase()) === 0; })[0];
+    var v = pickVoice(u.lang);
     if (v) u.voice = v; else if (voices.length) note(el, u.lang.slice(0, 2) === 'ja' ? '이 기기에 일본어 음성이 없어 다른 음성으로 읽습니다.' : '이 기기에 중국어 음성이 없어 다른 음성으로 읽습니다.');
     cur = el; el.classList.add('playing');
     u.onend = stop; u.onerror = stop;
     speechSynthesis.speak(u);
   });
+
+  /* 여행 회화 표의 듣기 단추 — 그 언어 음성이 있을 때만 보인다(음성 목록은 늦게 올 수 있다) */
+  var says = document.querySelectorAll('[data-need-voice]');
+  function showSays() { says.forEach(function (x) { x.hidden = !pickVoice(x.getAttribute('data-need-voice')); }); }
+  if (says.length && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+    showSays();
+    if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', showSays); else speechSynthesis.onvoiceschanged = showSays;
+  }
 
   /* ---------- 공부했어요 ---------- */
   var done = load();

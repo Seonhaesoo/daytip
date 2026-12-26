@@ -14,6 +14,7 @@ import { execSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import { LANGS, langOf, lessonDay, reviewRange, parseLesson, parseReview } from './lessons.mjs';
 import { checkLinks } from './check-links.mjs';
+import { TRAVEL_CAT, TRAVEL_PHRASES, TRAVEL_UPDATED, addSayButtons } from './travel-phrases.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -366,6 +367,11 @@ for (const p of posts) {
   };
   let top = '', bottom = '', nav = '';
   let content = p.content;
+  const travel = p.categories.includes(TRAVEL_CAT);
+  if (travel) {
+    content = addSayButtons(content, text(p.title));
+    bottom = `<p class="note">다른 상황에서 쓰는 말은 <a href="${url('/travel-phrases/')}">여행 회화 모음</a>에 있어요.</p>`;
+  }
   if (info) {
     const L = LANGS[lang];
     const label = info.kind === 'review' ? `${info.range[0]}~${info.range[1]}일차 복습` : `${info.day}일차`;
@@ -393,7 +399,7 @@ ${bottom}
 ${nav}
 </article>
 ${related.length ? `<section class="related"><h2>${c ? `${esc(catName(c))} 다른 글` : '다른 글'}</h2><ul class="list">${related.map(card).join('')}</ul></section>` : ''}`;
-  write(`/${p.slug}/index.html`, shell({ path: `/${p.slug}/`, title: text(p.title), description: excerpt(p), body, type: 'article', image: th?.rel, jsonld, nav: navKeyFor(p), js: !!info, googleNoindex: isLife(p) }));
+  write(`/${p.slug}/index.html`, shell({ path: `/${p.slug}/`, title: text(p.title), description: excerpt(p), body, type: 'article', image: th?.rel, jsonld, nav: navKeyFor(p), js: !!info || travel, googleNoindex: isLife(p) }));
   sitemap.push({ loc: `/${p.slug}/`, lastmod: modified, priority: '0.8' });
 }
 
@@ -506,7 +512,7 @@ ${worldPosts.length ? `<section class="home-sec"><h2>읽을거리 — 일본·�
 /* ---------- 분류·태그·작성자 ---------- */
 for (const c of liveCats) {
   const kids = children(c).filter((k) => postsByCat.get(k.id).length);
-  const extra = c.id === WORLD_CAT ? '<p>일본과 중국의 역사·문화·사회 이야기입니다. 수업에서 배운 말이 어떤 곳에서 쓰이는지 배경을 알면 낱말이 오래 남습니다.</p>' : c.id === 23 ? `<p>중국어·일본어 수업은 <a href="${url('/chinese-course/')}">중국어 과정</a>·<a href="${url('/japanese-course/')}">일본어 과정</a> 목차에서 일차순으로 보는 편이 낫습니다. 여기는 최신순 목록입니다.</p>` : (c.id === 24 || c.id === 25) ? `<p>최신순 목록입니다. 일차순 목차와 진도는 <a href="${url(LANGS[c.id === 24 ? 'zh' : 'ja'].hub)}">${catName(c)} 과정</a>에서.</p>` : '';
+  const extra = c.id === WORLD_CAT ? '<p>일본과 중국의 역사·문화·사회 이야기입니다. 수업에서 배운 말이 어떤 곳에서 쓰이는지 배경을 알면 낱말이 오래 남습니다.</p>' : c.id === 23 ? `<p>중국어·일본어 수업은 <a href="${url('/chinese-course/')}">중국어 과정</a>·<a href="${url('/japanese-course/')}">일본어 과정</a> 목차에서 일차순으로 보는 편이 낫습니다. 여기는 최신순 목록입니다.</p>` : (c.id === 24 || c.id === 25) ? `<p>최신순 목록입니다. 일차순 목차와 진도는 <a href="${url(LANGS[c.id === 24 ? 'zh' : 'ja'].hub)}">${catName(c)} 과정</a>에서.</p>` : c.id === TRAVEL_CAT ? `<p>상황별로 골라 보려면 <a href="${url('/travel-phrases/')}">여행 회화 모음</a>이 편해요.</p>` : '';
   const intro = `${c.description ? `<p>${esc(c.description)}</p>` : ''}${extra}${kids.length ? `<div class="subcats">${kids.map((k) => `<a href="${url(catPath(k))}">${esc(catName(k))} ${postsByCat.get(k.id).length}</a>`).join('')}</div>` : ''}`;
   listing({ base: catPath(c), items: postsByCat.get(c.id), title: catName(c), intro, description: `${catName(c)} — ${site.name}의 ${catName(c)} 글 ${postsByCat.get(c.id).length}편`, nav: navKeyForCat(c), googleNoindex: LIFE_CATS.includes(c.id) || LIFE_CATS.includes(c.parent) });
 }
@@ -515,6 +521,26 @@ for (const t of tags) {
   if (items.length) listing({ base: `/tag/${t.slug}/`, items, title: `#${t.name}`, description: `${t.name} 태그 글 ${items.length}편`, googleNoindex: items.every(isLife) });
 }
 listing({ base: `/author/${AUTHOR_SLUG}/`, items: posts, title: `${users[0]?.name || site.name}의 글`, description: `${site.name} 전체 글`, noindex: true });
+
+/* ---------- 여행 회화 모음 (/travel-phrases/) — 목록과 한 줄 설명은 tools/travel-phrases.mjs 에서 손으로 고른다 ---------- */
+{
+  const live = new Map(posts.map((p) => [p.slug, p]));
+  const shown = [];
+  const langs = TRAVEL_PHRASES.map((L) => ({ ...L, groups: L.groups.map(([name, items]) => [name, items.filter(([slug]) => live.has(slug))]).filter(([, items]) => items.length) })).filter((L) => L.groups.length);   /* 아직 공개 전인 글은 공개된 뒤 빌드부터 나온다 */
+  const body = `<article class="hub"><p class="crumb"><a href="${url('/')}">홈</a><span>›</span><a href="${url(catPath(catById.get(TRAVEL_CAT)))}">여행 회화</a><span>›</span>상황별 모음</p><h1 class="title">여행 일본어·중국어 회화 모음</h1>
+<p class="lead">지금 필요한 상황을 골라 보세요. 글마다 한글로 적은 소리나 병음, 뜻이 표로 있어요.</p>
+<nav class="hub-tools" aria-label="언어">${langs.map((L) => `<a href="#${L.lang}">${L.name}</a>`).join('')}</nav>
+${langs.map((L) => `<h2 class="phr-lang" id="${L.lang}">${langTag(L.lang, L.name)}</h2>${L.groups.map(([name, items]) => `<section><h2>${name}</h2><ul class="phr">${items.map(([slug, label, desc]) => { shown.push(live.get(slug)); return `<li><a href="${url(`/${slug}/`)}"><b>${esc(label)}</b><span>${esc(desc)}</span></a></li>`; }).join('')}</ul></section>`).join('')}`).join('')}
+</article>`;
+  const description = '일본과 중국 여행에서 쓰는 말을 교통·숙소·식당·쇼핑 상황별로 모았어요. 읽는 법과 뜻을 표로 볼 수 있어요.';
+  const listed = new Set(TRAVEL_PHRASES.flatMap((L) => L.groups.flatMap(([, items]) => items.map((x) => x[0]))));
+  const left = posts.filter((p) => p.categories.includes(TRAVEL_CAT) && !listed.has(p.slug)).map((p) => p.slug);
+  if (left.length) console.log(`여행 회화 모음에 아직 없는 글 ${left.length}편(tools/travel-phrases.mjs): ${left.join(', ')}`);
+  if (shown.length) {
+    write('/travel-phrases/index.html', shell({ path: '/travel-phrases/', title: '여행 일본어·중국어 회화 모음', description, body, jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: '여행 일본어·중국어 회화 모음', description, url: abs('/travel-phrases/'), inLanguage: 'ko', publisher, mainEntity: { '@type': 'ItemList', itemListElement: shown.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/${p.slug}/`), name: text(p.title) })) } } }));
+    sitemap.push({ loc: '/travel-phrases/', lastmod: [TRAVEL_UPDATED, ...shown.map((p) => p.date)].sort().pop(), priority: '0.7' });
+  }
+}
 
 /* ---------- 생활정보 모음 (/life/) ---------- */
 {
@@ -570,11 +596,30 @@ function kanaCell(kana, romaji, hangul) {
 function kanaGrid(rows, kata, cls = '') {
   return `<div class="kana-grid ${cls}">${rows.map((r) => { const [k, ro, ha] = r.split('|'); const ks = k.includes(' ') ? k.split(' ') : [...k]; const ros = ro.split(' '), has = ha.split(' '); return ks.map((ch, i) => kanaCell(kata ? toKata(ch) : ch, ros[i], has[i])).join(''); }).join('')}</div>`;
 }
+/* 인쇄(Ctrl+P·인쇄하기) — 표만 A4 두 장: 히라가나 한 장, 가타카나 한 장. 어두운 모드에서도 흰 종이에 검은 글자 */
+const KANA_PRINT = `<style>.btn[hidden]{display:none}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#000;--ink2:#000;--dim:#444;--line:#bbb}
+body{background:#fff}
+body>*:not(main),main .wrap>*:not(article),.chart>*:not(.kana-grid):not(h2):not(h3),.chart>h2:not(#hiragana):not(#katakana){display:none!important}
+main,main .wrap{margin:0;padding:0;max-width:none}
+.chart h2{font-size:15pt;margin:0 0 2mm;line-height:1.3}
+.chart #katakana{break-before:page}
+.chart h3{font-size:9.5pt;margin:3mm 0 1.5mm;line-height:1.3;break-after:avoid}
+.kana-grid{gap:1mm;margin:0;break-inside:avoid}
+.kana-grid.yoon{grid-template-columns:repeat(6,1fr)}
+.kana{flex-direction:row;gap:2mm;min-height:0;height:9.4mm;padding:0;border-radius:1mm}
+.kana .k{font-size:16pt}
+.kana small{font-size:7.5pt}
+.kana-grid.yoon .kana{gap:1mm}
+.kana-grid.yoon .k{font-size:13pt}
+}</style>`;
 {
   const kanaLessons = lessons.ja.filter((x) => /히라가나|가타카나|탁음|요음|촉음|장음/.test(text(x.post.title)));
   const body = `<article class="chart"><p class="crumb"><a href="${url('/')}">홈</a><span>›</span>가나표</p><h1 class="title">히라가나·가타카나 표</h1>
 <p class="lead chart-intro">글자를 누르면 브라우저의 일본어 <b>기계 음성</b>으로 읽어 줍니다 — 모든 글자를 같은 목소리로 들을 수 있게 했어요. 기계 음성은 기기에 따라 억양이 조금씩 다르니 참고만 하세요. 낱말 단위 발음은 <a href="${url('/vocabulary/japanese/')}">일본어 단어장</a>에 있습니다.</p>
-<div class="legend">글자 아래는 로마자 · 한국어 읽기(가까운 소리)</div>
+<div class="legend"><span>글자 아래는 로마자 · 한국어 읽기(가까운 소리)</span><button type="button" class="btn ghost sm js-only" onclick="window.print()" hidden>인쇄하기</button></div>
 <p class="tts-note" hidden></p>
 <h2 id="hiragana">히라가나 ひらがな</h2>
 <h3>청음 — 기본 46자</h3>${kanaGrid(GOJUON, false)}
@@ -621,7 +666,7 @@ ${kanaLessons.length ? `<li>글자별 자세한 설명은 수업에서: ${kanaLe
     ['히라가나와 가타카나 중 무엇을 먼저 외우나요?', '문장 대부분이 히라가나로 쓰이므로 히라가나를 먼저 외우고, 같은 소리의 가타카나를 짝지어 익히는 것이 일반적입니다.'],
     ['を와 お는 소리가 다른가요?', '현대 일본어에서 둘 다 보통 \'오\'로 읽습니다. を는 \'~을/를\'에 해당하는 조사로만 씁니다.']];
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
-  write('/kana/index.html', shell({ path: '/kana/', title: '히라가나 표·가타카나 표 — 발음 듣기와 외우는 법', description, body: body.replace('</article>', `<h2 id="faq">자주 묻는 것</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></article>`), nav: '/kana/', js: true, jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: '히라가나·가타카나 표', description, url: abs('/kana/'), inLanguage: 'ko', publisher }, faqLd] }));
+  write('/kana/index.html', shell({ path: '/kana/', title: '히라가나 표·가타카나 표 — 발음 듣기와 외우는 법', description, body: body.replace('</article>', `<h2 id="faq">자주 묻는 것</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></article>`), nav: '/kana/', js: true, extraHead: KANA_PRINT, jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: '히라가나·가타카나 표', description, url: abs('/kana/'), inLanguage: 'ko', publisher }, faqLd] }));
   sitemap.push({ loc: '/kana/', lastmod: lessons.ja.map((x) => x.post.date).sort().pop(), priority: '0.7' });
 }
 
@@ -805,7 +850,7 @@ write('/.nojekyll', '');
       return `<figure class="adm-chart card"><figcaption>${label}<small>점선 = 가장 많은 날 ${num(max)}${unit}</small></figcaption><div class="plot"><svg viewBox="0 0 ${W * 30} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`최근 30일 ${label} 막대그래프. ${read}. 날짜별 숫자는 아래 표에 있습니다.`)}">${bars}</svg></div><div class="ax"><span>${fmtMD(series[0].date)}</span><span>${fmtMD(series[15].date)}</span><span>${fmtMD(series[29].date)}</span></div><p class="read" data-default="${esc(read)}">${read}</p></figure>`;
     };
     /* 많이 본 페이지 — 주소를 글 제목으로 푼다. dist/ 에 실제로 있는 주소만 링크를 건다(옛 주소·오타 주소는 글자로만) */
-    const titleByPath = new Map([['/', '홈'], ['/vocabulary/', '단어장'], ['/vocabulary/chinese/', '중국어 단어장'], ['/vocabulary/japanese/', '일본어 단어장'], ['/kana/', '히라가나·가타카나 표'], ['/pinyin/', '병음·성조표'], ['/life/', '생활정보'], ['/admin/', '관리 현황'], ['/chinese-course/', '중국어 과정 목차'], ['/japanese-course/', '일본어 과정 목차']]);
+    const titleByPath = new Map([['/', '홈'], ['/vocabulary/', '단어장'], ['/vocabulary/chinese/', '중국어 단어장'], ['/vocabulary/japanese/', '일본어 단어장'], ['/kana/', '히라가나·가타카나 표'], ['/pinyin/', '병음·성조표'], ['/life/', '생활정보'], ['/travel-phrases/', '여행 회화 모음'], ['/admin/', '관리 현황'], ['/chinese-course/', '중국어 과정 목차'], ['/japanese-course/', '일본어 과정 목차']]);
     for (const c of liveCats) titleByPath.set(catPath(c), `${catName(c)} 글 목록`);
     for (const p of pages) if (!titleByPath.has(`/${p.slug}/`)) titleByPath.set(`/${p.slug}/`, text(p.title));
     for (const p of posts) titleByPath.set(`/${p.slug}/`, text(p.title));
