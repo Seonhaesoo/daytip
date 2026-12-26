@@ -5,7 +5,8 @@
   function draw() {
     var v = inp.value.trim(); if (cur && /[ㄱ-ㅎㅏ-ㅣ]$/.test(v)) return;                        /* 글자를 치는 중 */
     if (v !== last) { last = v; only = /^[가-힣]{2}$/.test(v) && SUR.indexOf(v[0]) < 0; }
-    var r = v ? J.name(v, only) : null;
+    var alone = v.length === 1 && SUR.indexOf(v) >= 0, r = v ? J.name(v, only) : null;
+    if (r && alone) r = { kana: J.name(v + '민').a };                            /* 성만 넣으면 성으로 읽는다(김 → キム) */
     tg.hidden = !r || !/^[가-힣]{2,4}$/.test(v); tg.textContent = only ? '‘' + v[0] + '’가 성이라면 누르세요' : '성 없이 이름만 넣었다면 누르세요';
     err.textContent = r ? '' : !v ? '이름을 넣어 주세요.' : /[^가-힣\s]/.test(v) ? '한글로만 넣어 주세요.' : '이름은 네 글자까지 넣을 수 있어요.';
     err.hidden = !!r; jr.hidden = !r; intro.hidden = !r; if (!r) return;
