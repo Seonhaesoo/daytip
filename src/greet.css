@@ -1,0 +1,21 @@
+.greet .pick{padding:16px;margin:0 0 20px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.seg button{flex:1 1 auto;min-height:42px;padding:6px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink-bg);border-color:var(--ink-bg);color:#fff;font-weight:700}
+.greet .out{margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
+.greet .out li,.gr li{list-style:none}
+.greet .out .g{font-size:25px}
+.gr{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.gr li{padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.greet .g{font-size:21px;font-weight:700;line-height:1.45;margin:0;word-break:normal;overflow-wrap:anywhere}
+.greet .ko{margin:4px 0 0}
+.greet .rd{margin:8px 0 0;font-size:14px;line-height:1.55;color:var(--dim)}
+.greet .rd b{display:block;color:var(--acc2);font-weight:600}
+.greet .why{margin:6px 0 0;font-size:14px;color:var(--ink2)}
+.greet .acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;align-items:center}
+.greet .acts .play,.greet .acts .btn{min-height:42px;padding:6px 14px;font-size:14px}
+.maker{padding:16px;margin:0 0 20px}
+.maker canvas{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 12px;border-radius:10px}
+.maker label{display:flex;gap:10px;align-items:center;font-size:15px;white-space:nowrap}
+.maker input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+[hidden]{display:none!important}

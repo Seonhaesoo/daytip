@@ -15,6 +15,7 @@ import crypto from 'node:crypto';
 import { LANGS, langOf, lessonDay, reviewRange, parseLesson, parseReview } from './lessons.mjs';
 import { checkLinks } from './check-links.mjs';
 import { TRAVEL_CAT, TRAVEL_PHRASES, TRAVEL_UPDATED, addSayButtons } from './travel-phrases.mjs';
+import { greetingsPage, WHEN } from './greetings.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -501,7 +502,7 @@ ${nx ? `<p class="next">다음 수업 ${nx.day}일차는 ${fmtMD(nx.post.date)} 
   const worldPosts = posts.filter(isWorld).slice(0, 6);
   const lifeCount = posts.filter(isLife).length;
   const body = `<section class="hero"><h1>하루 한 마디, 중국어와 일본어</h1><p>매일 아침 짧은 수업 한 편과 원어민 발음. 오늘 것부터 듣고, 모르는 글자는 표에서 눌러 보세요.</p></section>
-<div class="today-grid">${todayCard('zh')}${todayCard('ja')}</div>
+<a class="season" href="${url('/new-year-greetings/')}"><b>일본어·중국어 새해 인사말</b><span>받는 사람만 고르면 돼요. 듣고, 복사하고, 카드로 보내기</span></a><div class="today-grid">${todayCard('zh')}${todayCard('ja')}</div>
 <nav class="tool-row" aria-label="공부 도구"><a href="${url('/vocabulary/')}"><b>단어장</b><span>낱말 ${vocab.length}개 · 발음 듣기</span></a><a href="${url('/kana/')}"><b>가나표</b><span>히라가나·가타카나 소리</span></a><a href="${url('/pinyin/')}"><b>병음표</b><span>성조·성모·운모 소리</span></a></nav>
 <section class="home-sec"><h2>최근 수업<a class="more" href="${url('/category/study/')}">전체 보기 →</a></h2><ul class="list">${studyPosts.map(card).join('')}</ul></section>
 ${worldPosts.length ? `<section class="home-sec"><h2>읽을거리 — 일본·중국 이야기<a class="more" href="${url(catPath(catById.get(WORLD_CAT)))}">더 보기 →</a></h2><ul class="list">${worldPosts.map(card).join('')}</ul></section>` : ''}
@@ -673,6 +674,14 @@ ${kanaLessons.length ? `<li>글자별 자세한 설명은 수업에서: ${kanaLe
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
   write('/kana/index.html', shell({ path: '/kana/', title: '히라가나 표·가타카나 표 — 발음 듣기와 외우는 법', description, body: body.replace('</article>', `<h2 id="faq">자주 묻는 것</h2><dl class="faq">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></article>`), nav: '/kana/', js: true, extraHead: KANA_PRINT, jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: '히라가나·가타카나 표', description, url: abs('/kana/'), inLanguage: 'ko', publisher }, faqLd] }));
   sitemap.push({ loc: '/kana/', lastmod: lessons.ja.map((x) => x.post.date).sort().pop(), priority: '0.7' });
+}
+
+/* ---------- 새해 인사말 (/new-year-greetings/) ---------- */
+{
+  const g = greetingsPage({ url, abs, esc, playBtn, publisher });
+  const src = (n) => fs.readFileSync(path.join(SRC, n), 'utf8');
+  write(`${g.path}index.html`, shell({ ...g, js: true, extraHead: `<style>${src('greet.css')}</style>`, extraFoot: `<script type="application/json" id="greet-when">${JSON.stringify(WHEN)}</script><script>${src('greet.js')}</script>` }));
+  sitemap.push({ loc: g.path, lastmod: '2026-12-26T20:00:00', priority: '0.8' });
 }
 
 /* ---------- 병음표 (/pinyin/) ---------- */
@@ -855,7 +864,7 @@ write('/.nojekyll', '');
       return `<figure class="adm-chart card"><figcaption>${label}<small>점선 = 가장 많은 날 ${num(max)}${unit}</small></figcaption><div class="plot"><svg viewBox="0 0 ${W * 30} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`최근 30일 ${label} 막대그래프. ${read}. 날짜별 숫자는 아래 표에 있습니다.`)}">${bars}</svg></div><div class="ax"><span>${fmtMD(series[0].date)}</span><span>${fmtMD(series[15].date)}</span><span>${fmtMD(series[29].date)}</span></div><p class="read" data-default="${esc(read)}">${read}</p></figure>`;
     };
     /* 많이 본 페이지 — 주소를 글 제목으로 푼다. dist/ 에 실제로 있는 주소만 링크를 건다(옛 주소·오타 주소는 글자로만) */
-    const titleByPath = new Map([['/', '홈'], ['/vocabulary/', '단어장'], ['/vocabulary/chinese/', '중국어 단어장'], ['/vocabulary/japanese/', '일본어 단어장'], ['/kana/', '히라가나·가타카나 표'], ['/pinyin/', '병음·성조표'], ['/life/', '생활정보'], ['/travel-phrases/', '여행 회화 모음'], ['/admin/', '관리 현황'], ['/chinese-course/', '중국어 과정 목차'], ['/japanese-course/', '일본어 과정 목차']]);
+    const titleByPath = new Map([['/', '홈'], ['/vocabulary/', '단어장'], ['/vocabulary/chinese/', '중국어 단어장'], ['/vocabulary/japanese/', '일본어 단어장'], ['/kana/', '히라가나·가타카나 표'], ['/pinyin/', '병음·성조표'], ['/new-year-greetings/', '새해 인사말'], ['/life/', '생활정보'], ['/travel-phrases/', '여행 회화 모음'], ['/admin/', '관리 현황'], ['/chinese-course/', '중국어 과정 목차'], ['/japanese-course/', '일본어 과정 목차']]);
     for (const c of liveCats) titleByPath.set(catPath(c), `${catName(c)} 글 목록`);
     for (const p of pages) if (!titleByPath.has(`/${p.slug}/`)) titleByPath.set(`/${p.slug}/`, text(p.title));
     for (const p of posts) titleByPath.set(`/${p.slug}/`, text(p.title));
