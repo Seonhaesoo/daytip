@@ -106,5 +106,131 @@
   "name": "여행 회화",
   "slug": "travel",
   "parent": 23
+ },
+ {
+  "id": 30,
+  "count": 0,
+  "description": "2027 중국어 단계별 과정 — 성조부터 HSK 맛보기까지 여섯 단계",
+  "link": "https://daytip.kr/category/study/chinese-2027/",
+  "name": "2027 중국어",
+  "slug": "chinese-2027",
+  "parent": 23
+ },
+ {
+  "id": 31,
+  "count": 0,
+  "description": "병음을 보고 소리 낼 수 있어요.",
+  "link": "https://daytip.kr/category/study/chinese-2027/tones/",
+  "name": "1단계 성조와 발음",
+  "slug": "tones",
+  "parent": 30
+ },
+ {
+  "id": 32,
+  "count": 0,
+  "description": "인사하고, 나를 소개하고, 간단히 묻고 답해요.",
+  "link": "https://daytip.kr/category/study/chinese-2027/first-sentences/",
+  "name": "2단계 왕초보 문장",
+  "slug": "first-sentences",
+  "parent": 30
+ },
+ {
+  "id": 33,
+  "count": 0,
+  "description": "어순을 알고 문장을 스스로 만들어요.",
+  "link": "https://daytip.kr/category/study/chinese-2027/grammar/",
+  "name": "3단계 기초 문법",
+  "slug": "grammar",
+  "parent": 30
+ },
+ {
+  "id": 34,
+  "count": 0,
+  "description": "공항부터 식당까지 필요한 말을 해요.",
+  "link": "https://daytip.kr/category/study/chinese-2027/conversation/",
+  "name": "4단계 여행·생활 회화",
+  "slug": "conversation",
+  "parent": 30
+ },
+ {
+  "id": 35,
+  "count": 0,
+  "description": "틀 하나로 여러 문장을 말해요.",
+  "link": "https://daytip.kr/category/study/chinese-2027/patterns/",
+  "name": "5단계 패턴 말하기",
+  "slug": "patterns",
+  "parent": 30
+ },
+ {
+  "id": 36,
+  "count": 0,
+  "description": "시험 문제 꼴에 익숙해져요.",
+  "link": "https://daytip.kr/category/study/chinese-2027/hsk/",
+  "name": "6단계 HSK 맛보기",
+  "slug": "hsk",
+  "parent": 30
+ },
+ {
+  "id": 40,
+  "count": 0,
+  "description": "2027 일본어 단계별 과정 — 히라가나부터 JLPT 맛보기까지 여섯 단계",
+  "link": "https://daytip.kr/category/study/japanese-2027/",
+  "name": "2027 일본어",
+  "slug": "japanese-2027",
+  "parent": 23
+ },
+ {
+  "id": 41,
+  "count": 0,
+  "description": "글자를 보고 소리 내어 읽어요.",
+  "link": "https://daytip.kr/category/study/japanese-2027/kana/",
+  "name": "1단계 히라가나·가타카나",
+  "slug": "kana",
+  "parent": 40
+ },
+ {
+  "id": 42,
+  "count": 0,
+  "description": "인사하고, 나를 소개하고, 간단히 묻고 답해요.",
+  "link": "https://daytip.kr/category/study/japanese-2027/first-sentences/",
+  "name": "2단계 왕초보 문장",
+  "slug": "first-sentences",
+  "parent": 40
+ },
+ {
+  "id": 43,
+  "count": 0,
+  "description": "조사와 동사 활용으로 문장을 만들어요.",
+  "link": "https://daytip.kr/category/study/japanese-2027/grammar/",
+  "name": "3단계 기초 문법",
+  "slug": "grammar",
+  "parent": 40
+ },
+ {
+  "id": 44,
+  "count": 0,
+  "description": "공항부터 식당까지 필요한 말을 해요.",
+  "link": "https://daytip.kr/category/study/japanese-2027/conversation/",
+  "name": "4단계 여행·생활 회화",
+  "slug": "conversation",
+  "parent": 40
+ },
+ {
+  "id": 45,
+  "count": 0,
+  "description": "틀 하나로 여러 문장을 말해요.",
+  "link": "https://daytip.kr/category/study/japanese-2027/patterns/",
+  "name": "5단계 패턴 말하기",
+  "slug": "patterns",
+  "parent": 40
+ },
+ {
+  "id": 46,
+  "count": 0,
+  "description": "시험 문제 꼴에 익숙해져요.",
+  "link": "https://daytip.kr/category/study/japanese-2027/jlpt/",
+  "name": "6단계 JLPT 맛보기",
+  "slug": "jlpt",
+  "parent": 40
  }
 ]

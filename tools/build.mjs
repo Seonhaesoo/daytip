@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import { LANGS, langOf, lessonDay, reviewRange, parseLesson, parseReview } from './lessons.mjs';
+import { COURSE27, lesson27 } from './course2027.mjs';
 import { checkLinks } from './check-links.mjs';
 import { TRAVEL_CAT, TRAVEL_PHRASES, TRAVEL_UPDATED, addSayButtons } from './travel-phrases.mjs';
 import { greetingsPage, WHEN } from './greetings.mjs';
@@ -109,12 +110,13 @@ const isWorld = (p) => { const ids = new Set(descendantIds(catById.get(WORLD_CAT
 /* 메뉴 — 공부 중심. 생활정보는 맨 끝 하나로 */
 const NAV = [['/', '홈'], ['/chinese-course/', '중국어'], ['/japanese-course/', '일본어'], ['/vocabulary/', '단어장'], ['/kana/', '가나표'], ['/pinyin/', '병음표'], [catPath(catById.get(WORLD_CAT)), '읽을거리'], ['/life/', '생활정보']];
 function navKeyFor(p) {   /* 글·분류가 메뉴의 어디에 속하는지 */
+  const n = lesson27(p); if (n) return LANGS[n.lang].hub;
   const l = langOf(p); if (l) return LANGS[l].hub;
   if (isWorld(p)) return catPath(catById.get(WORLD_CAT));
   if (isLife(p)) return '/life/';
   return '';
 }
-function navKeyForCat(c) { const top = catChain(c)[0]; if (c.id === 24 || c.id === 25) return LANGS[c.id === 24 ? 'zh' : 'ja'].hub; if (top.id === WORLD_CAT) return catPath(top); if (LIFE_CATS.includes(c.id)) return '/life/'; return ''; }
+function navKeyForCat(c) { const top = catChain(c)[0]; for (const l of ['zh', 'ja']) if (catChain(c).some((x) => x.id === COURSE27[l].cat)) return LANGS[l].hub; if (c.id === 24 || c.id === 25) return LANGS[c.id === 24 ? 'zh' : 'ja'].hub; if (top.id === WORLD_CAT) return catPath(top); if (LIFE_CATS.includes(c.id)) return '/life/'; return ''; }
 
 /* ---------- 수업 데이터 (tools/lessons.mjs) ---------- */
 const lessons = { zh: [], ja: [] };          /* 공개된 수업 — 일차순 */
@@ -168,6 +170,11 @@ for (const [k, v] of [...recordings.ja]) {   /* 히라가나 ↔ 가타카나는
   if (c >= 0x3041 && c <= 0x3096 && !recordings.ja.has(shiftKana(k, 0x60))) recordings.ja.set(shiftKana(k, 0x60), v);
   if (c >= 0x30a1 && c <= 0x30f6 && !recordings.ja.has(shiftKana(k, -0x60))) recordings.ja.set(shiftKana(k, -0x60), v);
 }
+
+/* 2027 단계별 과정 (tools/course2027.mjs) — 공개·예약 글을 단계와 번호 순으로 */
+const live27 = { zh: [], ja: [] }, soon27 = { zh: [], ja: [] };
+for (const [from, to] of [[posts, live27], [futurePosts, soon27]]) for (const p of from) { const n = lesson27(p); if (n) to[n.lang].push({ post: p, ...n }); }
+for (const o of [live27, soon27]) for (const l of ['zh', 'ja']) o[l].sort((a, b) => a.stage - b.stage || a.no - b.no);
 
 /* ---------- 본문 정리 ---------- */
 const slugByPostId = new Map([...posts.map((p) => [p.id, `/${p.slug}/`]), ...pages.map((p) => [p.id, `/${p.slug}/`])]);
@@ -326,7 +333,8 @@ const playBtn = (src, label, { tts = false, say = '', speech = '' } = {}) => src
   : tts ? `<button type="button" class="play tts" data-say="${esc(say)}" data-lang="${speech}">${label}</button>` : '';
 function card(p) {
   const th = thumb(p); const c = primaryCat(p); const l = langOf(p); const info = lessonBySlug.get(p.slug);
-  const badge = l && info ? langTag(l, info.kind === 'review' ? `${LANGS[l].name} ${info.range[0]}~${info.range[1]}일차 복습` : `${LANGS[l].name} ${info.day}일차`) : '';
+  const n27 = lesson27(p);
+  const badge = n27 ? langTag(n27.lang, `${LANGS[n27.lang].name} ${n27.stage}단계 ${n27.no}편`) : l && info ? langTag(l, info.kind === 'review' ? `${LANGS[l].name} ${info.range[0]}~${info.range[1]}일차 복습` : `${LANGS[l].name} ${info.day}일차`) : '';
   return `<li>${th ? `<a class="th" href="${url(`/${p.slug}/`)}"><img src="${url(th.rel)}" alt="" loading="lazy"></a>` : ''}<div class="tx"><a class="t" href="${url(`/${p.slug}/`)}">${p.title}</a><p>${esc(excerpt(p))}</p><div class="m">${badge}<time datetime="${iso(p.date)}">${fmtDate(p.date)}</time>${c && !badge ? `<a href="${url(catPath(c))}">${esc(catName(c))}</a>` : ''}</div></div></li>`;
 }
 function pager(base, n, total) {
@@ -373,6 +381,7 @@ for (const p of posts) {
     ...(p.tags?.length ? { keywords: p.tags.map((id) => tags.find((t) => t.id === id)?.name).filter(Boolean).join(', ') } : {}),
     ...(info ? { isPartOf: { '@type': 'Course', name: `${LANGS[lang].name} 한 마디`, url: abs(LANGS[lang].hub) } } : {}),
   };
+  const n27 = lesson27(p);
   let top = '', bottom = '', nav = '';
   let content = p.content;
   const travel = p.categories.includes(TRAVEL_CAT);
@@ -396,6 +405,11 @@ ${info.kind === 'lesson' ? wordStrip(lang, info.parsed.words) : ''}</div>`;
     const quiz = info.kind === 'lesson' && new Set(info.parsed.words.map((w) => w.meaning)).size >= 4 ? `<section class="rv card js-only lq" data-l="${lang}" data-v="${vpath}" aria-labelledby="lqh" hidden><h2 id="lqh">오늘 낱말 5문제</h2><div class="lq-in"><p class="rv-t">방금 배운 낱말, 얼마나 남았는지 풀어 보세요.</p><p class="rv-b"><button type="button" class="btn">문제 풀기</button></p></div><template class="lq-next">${next ? `<a class="btn" href="${url(`/${next.post.slug}/`)}">${nextLabel}</a>` : `<a class="btn" href="${vpath}">단어장에서 복습하기</a>`}</template></section>` : '';
     nav = `<nav class="pn" aria-label="이전·다음 수업">${prev ? `<a class="prev" href="${url(`/${prev.post.slug}/`)}"><small>← 이전 · ${tlabel(prev)}</small>${prev.post.title}</a>` : '<span></span>'}${next ? `<a class="next go" href="${url(`/${next.post.slug}/`)}"><small>${nextLabel} →</small>${next.post.title}</a>` : `<a class="next" href="${url(L.hub)}"><small>여기까지가 최신입니다</small>전체 목차에서 복습하기</a>`}</nav>`;
     bottom = `${quiz}<div class="done-box js-only" hidden><button type="button" class="done-btn" data-done="${esc(p.slug)}">공부했어요</button><p class="note">표시는 이 기기에만 저장됩니다. <a href="${url(L.hub)}">목차</a>에서 진도를 볼 수 있어요.</p></div>`;
+  } else if (n27) {
+    const C = COURSE27[n27.lang], S = C.stages[n27.stage - 1], arr = live27[n27.lang], i = arr.findIndex((x) => x.post.slug === p.slug), prev = arr[i - 1], next = arr[i + 1];
+    top = `<div class="lesson-top"><p class="kicker">${langTag(n27.lang)}<span>${n27.stage}단계 ${esc(S.name)} · ${S.count}편 중 ${n27.no}편</span><a href="${url(C.path)}">단계표 →</a></p><div class="rm-dots" aria-hidden="true">${C.stages.map((_, k) => `<i${k < n27.stage ? ' class="on"' : ''}></i>`).join('')}</div></div>`;
+    nav = `<nav class="pn" aria-label="이전·다음 수업">${prev ? `<a class="prev" href="${url(`/${prev.post.slug}/`)}"><small>← 이전 · ${prev.stage}단계 ${prev.no}편</small>${prev.post.title}</a>` : '<span></span>'}${next ? `<a class="next go" href="${url(`/${next.post.slug}/`)}"><small>다음 수업 · ${next.stage}단계 ${next.no}편 →</small>${next.post.title}</a>` : `<a class="next" href="${url(C.path)}"><small>여기까지가 최신입니다</small>단계표 보기</a>`}</nav>`;
+    bottom = `<div class="done-box js-only" hidden><button type="button" class="done-btn" data-done="${esc(p.slug)}">공부했어요</button><p class="note">표시는 이 기기에만 저장됩니다.</p></div>`;
   } else {
     const nb = inCatOrder.get(p.id) || {};
     nav = nb.older || nb.newer ? `<nav class="pn" aria-label="이전·다음 글">${nb.older ? `<a class="prev" href="${url(`/${nb.older.slug}/`)}"><small>← 이전 글</small>${nb.older.title}</a>` : '<span></span>'}${nb.newer ? `<a class="next" href="${url(`/${nb.newer.slug}/`)}"><small>다음 글 →</small>${nb.newer.title}</a>` : ''}</nav>` : '';
@@ -415,7 +429,7 @@ ${bottom}
 ${nav}
 </article>
 ${related.length ? `<section class="related"><h2>${c ? `${esc(catName(c))} 다른 글` : '다른 글'}</h2><ul class="list">${related.map(card).join('')}</ul></section>` : ''}`;
-  write(`/${p.slug}/index.html`, shell({ path: `/${p.slug}/`, title: text(p.title), description: excerpt(p), body, type: 'article', image: th?.rel, jsonld, nav: navKeyFor(p), js: !!info || travel, googleNoindex: isLife(p) }));
+  write(`/${p.slug}/index.html`, shell({ path: `/${p.slug}/`, title: text(p.title), description: excerpt(p), body, type: 'article', image: th?.rel, jsonld, nav: navKeyFor(p), js: !!info || !!n27 || travel, googleNoindex: isLife(p) }));
   sitemap.push({ loc: `/${p.slug}/`, lastmod: modified, priority: '0.8' });
 }
 
@@ -458,6 +472,7 @@ function renderHub(lang, page) {
 <h1 class="title">${esc(meta.title)}</h1>
 ${meta.sub ? `<p class="sub">${esc(meta.sub)}${total ? ` · 지금까지 ${published}일차 공개` : ''}</p>` : ''}
 ${meta.intro ? `<p class="lead">${esc(meta.intro)}</p>` : ''}
+${banner27(lang)}
 <div class="progress card" data-progress="${attrJson(lessons[lang].map((x) => x.post.slug))}">
 <div class="row"><b>공개된 수업 ${published}${total ? ` / ${total}일` : '일차'}</b><span class="mine js-only" hidden>공부했어요 <span class="n">0</span> / ${published}</span></div>
 <div class="bar" role="img" aria-label="공개 ${pct}%"><i style="width:${pct}%"></i><i class="me" style="width:0"></i></div>
@@ -481,6 +496,34 @@ ${reviews[lang].length ? `<section id="reviews"><h2>주간 복습 모음<small>$
 /* ---------- 페이지 ---------- */
 const calcJs = fs.readFileSync(path.join(SRC, 'calc-median-income.js'), 'utf8');
 const calcCss = fs.readFileSync(path.join(SRC, 'calc-median-income.css'), 'utf8');
+/* ---------- 2027 단계표 (/chinese-2027/ · /japanese-2027/) ---------- */
+const banner27 = (lang) => { const C = COURSE27[lang]; return `<a class="season" href="${url(C.path)}"><b>${esc(C.title)}</b><span>${esc(C.sub)}. 단계표를 보고 골라 보세요</span></a>`; };
+for (const lang of ['zh', 'ja']) {
+  const C = COURSE27[lang], total = C.stages.reduce((a, s) => a + s.count, 0), live = live27[lang], soon = soon27[lang];
+  let sum = 0;
+  const bars = C.stages.map((s, i) => { const at = sum; sum += s.count; return `<li><a href="#s${i + 1}"><span><b>${i + 1}단계</b> ${esc(s.name)}<small>${s.count}편</small></span><i aria-hidden="true"><u style="margin-left:${(at / total * 100).toFixed(1)}%;width:${(s.count / total * 100).toFixed(1)}%"></u></i></a></li>`; }).join('');
+  const now = live.length ? live[live.length - 1].stage : 1;
+  const secs = C.stages.map((s, i) => {
+    const st = i + 1, mine = live.filter((x) => x.stage === st), wait = soon.filter((x) => x.stage === st), nos = new Set([...(s.lessons || []).map((_, k) => k + 1), ...mine.map((x) => x.no), ...wait.map((x) => x.no)]);
+    const rows = [...nos].sort((a, b) => a - b).map((no) => {
+      const a = mine.find((x) => x.no === no), w = !a && wait.find((x) => x.no === no);
+      return a ? `<li class="day"><label class="chk js-only" hidden><input type="checkbox" data-done="${esc(a.post.slug)}" aria-label="${st}단계 ${no}편 공부했어요"></label><div class="tx"><a href="${url(`/${a.post.slug}/`)}"><b>${no}편</b>${a.post.title}</a></div></li>`
+        : `<li class="day soon"><span class="chk" aria-hidden="true"></span><div class="tx"><b>${no}편</b><span class="t">${w ? w.post.title : esc(s.lessons[no - 1])}</span></div>${w ? `<span class="when">${fmtMD(w.post.date)} 공개</span>` : ''}</li>`;
+    }).join('');
+    return `<details class="rm-s card" id="s${st}"${st === now ? ' open' : ''}><summary><span class="n">${st}</span><span class="h"><b>${esc(s.name)}</b><small>${esc(s.goal)}</small></span><span class="c">${mine.length ? `${mine.length}/` : ''}${s.count}편</span></summary>${s.topics.length ? `<p class="rm-t" lang="${C.html}">${s.topics.map((t) => `<span>${esc(t)}</span>`).join('')}</p>` : ''}${rows ? `<ol class="days">${rows}</ol>` : ''}</details>`;
+  }).join('');
+  const body = `<article class="hub"><p class="crumb"><a href="${url('/')}">홈</a><span>›</span>${esc(C.title)}</p>
+<h1 class="title">${esc(C.title)}</h1><p class="sub">${esc(C.sub)}</p>
+<p class="lead">${live.length ? '' : '2027년 1월에 1단계부터 시작해요. '}${C.days}에 한 편씩 올라와요. 처음이면 1단계, 글자를 읽을 줄 알면 2단계부터 보세요.</p>
+<nav aria-label="단계표"><ol class="rm">${bars}</ol></nav>
+${secs}
+<p class="note">2026년에 나간 ${C.name} 수업 ${lessons[lang].length}편은 <a href="${url(C.old)}">2026 수업 목차</a>에 그대로 있어요.</p></article>`;
+  const description = `${C.title}. ${C.stages.map((s) => s.name).join(', ')} 순서로 모두 ${total}편입니다.`;
+  write(`${C.path}index.html`, shell({ path: C.path, title: `${C.title} — ${C.sub}`, description, body, nav: C.old, js: true, jsonld: { '@context': 'https://schema.org', '@type': 'Course', name: C.title, description, url: abs(C.path), inLanguage: 'ko', provider: publisher },
+    extraFoot: `<script>(function(){function o(){var d=/^#s[1-6]$/.test(location.hash)&&document.querySelector(location.hash);if(d){d.open=true;d.scrollIntoView()}}addEventListener('hashchange',o);document.querySelectorAll('.rm a').forEach(function(a){a.addEventListener('click',function(){var d=document.querySelector(a.getAttribute('href'));if(d)d.open=true})});o()})()</script>` }));
+  sitemap.push({ loc: C.path, lastmod: live.map((x) => x.post.date).sort().pop() || '2026-12-27T00:00:00', priority: '0.9' });
+}
+
 const HUB_SLUGS = { 'chinese-course': 'zh', 'japanese-course': 'ja' };
 for (const p of pages) {
   if (HUB_SLUGS[p.slug]) { renderHub(HUB_SLUGS[p.slug], p); continue; }
@@ -509,11 +552,12 @@ ${nx ? `<p class="next">다음 수업 ${nx.day}일차는 ${fmtMD(nx.post.date)} 
 </div>`;
 }
 {
-  const studyPosts = posts.filter((p) => langOf(p)).slice(0, 8);
+  const studyPosts = posts.filter((p) => langOf(p) || lesson27(p)).slice(0, 8);
   const worldPosts = posts.filter(isWorld).slice(0, 6);
   const lifeCount = posts.filter(isLife).length;
   const body = `<section class="hero"><h1>하루 한 마디, 중국어와 일본어</h1><p>매일 아침 짧은 수업 한 편과 원어민 발음. 오늘 것부터 듣고, 모르는 글자는 표에서 눌러 보세요.</p></section>
 <a class="season" href="${url('/new-year-greetings/')}"><b>일본어·중국어 새해 인사말</b><span>받는 사람만 고르면 돼요. 듣고, 복사하고, 카드로 보내기</span></a><div class="today-grid">${todayCard('zh')}${todayCard('ja')}</div>
+<nav class="rm-home" aria-label="2027 단계별 과정">${['zh', 'ja'].map((l) => `<a class="card" href="${url(COURSE27[l].path)}">${langTag(l)}<b>${esc(COURSE27[l].title)}</b><span>${esc(COURSE27[l].sub)}</span></a>`).join('')}</nav>
 <nav class="tool-row" aria-label="공부 도구"><a href="${url('/vocabulary/')}"><b>단어장</b><span>낱말 ${vocab.length}개 · 발음 듣기</span></a><a href="${url('/kana/')}"><b>가나표</b><span>히라가나·가타카나 소리</span></a><a href="${url('/pinyin/')}"><b>병음표</b><span>성조·성모·운모 소리</span></a><a href="${url('/numbers/')}"><b>숫자 읽기</b><span>가격·시간·날짜 소리</span></a><a href="${url('/japanese-name/')}"><b>내 이름 일본어로</b><span>한글 이름을 가타카나로</span></a><a href="${url('/chinese-name/')}"><b>내 이름 중국어로</b><span>한자 고르고 병음 듣기</span></a><a href="${url('/japanese-keyboard/')}"><b>일본어 키보드</b><span>설치 없이 쓰고 복사</span></a><a href="${url('/english-name/')}"><b>영문 이름</b><span>여권 이름 쓰는 법</span></a></nav>
 <section class="home-sec"><h2>최근 수업<a class="more" href="${url('/category/study/')}">전체 보기 →</a></h2><ul class="list">${studyPosts.map(card).join('')}</ul></section>
 ${worldPosts.length ? `<section class="home-sec"><h2>읽을거리 — 일본·중국 이야기<a class="more" href="${url(catPath(catById.get(WORLD_CAT)))}">더 보기 →</a></h2><ul class="list">${worldPosts.map(card).join('')}</ul></section>` : ''}
