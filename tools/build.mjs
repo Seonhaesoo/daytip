@@ -598,7 +598,7 @@ function kanaGrid(rows, kata, cls = '') {
   return `<div class="kana-grid ${cls}">${rows.map((r) => { const [k, ro, ha] = r.split('|'); const ks = k.includes(' ') ? k.split(' ') : [...k]; const ros = ro.split(' '), has = ha.split(' '); return ks.map((ch, i) => kanaCell(kata ? toKata(ch) : ch, ros[i], has[i])).join(''); }).join('')}</div>`;
 }
 /* 인쇄(Ctrl+P·인쇄하기) — 표만 A4 두 장: 히라가나 한 장, 가타카나 한 장. 어두운 모드에서도 흰 종이에 검은 글자 */
-const KANA_PRINT = `<style>.btn[hidden]{display:none}
+const KANA_PRINT = `<style>.btn[hidden]{display:none}.legend .btn{min-height:40px}
 @page{size:A4 portrait;margin:12mm}
 @media print{
 :root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#000;--ink2:#000;--dim:#444;--line:#bbb}
