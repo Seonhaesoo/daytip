@@ -27,13 +27,14 @@ import { kanareadPage, kanaDic } from './kanaread-page.mjs';
 import { phrasesPage } from './phrases-page.mjs';
 import { holidaysPage } from './holidays-page.mjs';
 import { kanaList, kanaQuizPage, kanaPracticePage } from './kana-tools-page.mjs';
-import { wordsPage } from './words-page.mjs';
+import { wordsPage, jaSay, pySay } from './words-page.mjs';
 import { introPage } from './intro-page.mjs';
 import { hanjaPage, HANJA } from './hanja-page.mjs';
 import { cheonjamunPage, CJ_DATA } from './cheonjamun-page.mjs';
 import { proverbsPage, PROVERB_QUIZ } from './proverbs-page.mjs';
 import { numTablePage, numQuiz } from './numtable-page.mjs';
 import { messagePages } from './messages-page.mjs';
+import { timelinePage, HIST, HIST_QUIZ } from './timeline-page.mjs';
 import { katakanaPage, KATA_QUIZ } from './katakana-page.mjs';
 import { visitJapanPage, chinaVisaPage, checklistPage } from './travel-prep.mjs';
 import { idiomsPage, IDIOM_QUIZ } from './idioms-page.mjs';
@@ -465,6 +466,8 @@ ${info.kind === 'lesson' ? wordStrip(lang, info.parsed.words) : ''}</div>`;
     const wl = isWorld(p) ? (p.categories.includes(28) || /중국/.test(t) ? 'zh' : 'ja') : '';
     const to = /직업|사는 곳|이름 말하|xihuan|introduc|자기소개/.test(t + p.slug) && lang ? ['/self-introduction/', '배운 말을 이어 붙이면', '일본어·중국어 자기소개 만들기']
       : wl && /(춘절|설날|연휴|명절|골든위크|축제|하지|동지|단오|중추절|라바|가가미|오세치|후쿠부쿠로|도시코시)/.test(t) ? ['/holidays/', '여행 날짜를 잡는다면', '2027년 일본·중국 공휴일']
+      : wl && /왕조|시대|황제|진시황|에도|메이지|막부|청나라|자금성|삼국지|과거제|만리장성/.test(t) ? ['/history-timeline/', '그때 우리나라는', '한국·중국·일본 역사 연표']
+      : lang === 'ja' && !wl && /가타카나/.test(t) ? ['/katakana/', '메뉴판까지 읽고 싶으면', '가타카나 표와 단어 퀴즈']
       : lang === 'ja' && !wl && /히라가나|가타카나|탁음|요음|촉음|장음/.test(t) ? ['/kana-quiz/', '외웠는지 궁금하면', '히라가나 퀴즈로 확인하기']
       : lang === 'ja' && /동사|ます|て형|합니다|가요|먹|마시/.test(t) ? ['/japanese-verbs/', '동사 모양이 헷갈리면', '일본어 동사 활용표']
       : p.categories.includes(TRAVEL_CAT) && lang ? [`/${lang === 'ja' ? 'japanese' : 'chinese'}-phrases/`, '인사나 부탁하는 말은', `${lang === 'ja' ? '일본어' : '중국어'} 기본 회화`]
@@ -921,6 +924,7 @@ ${soundLessons.length ? `<h2>발음 수업</h2><ul class="chart-links">${soundLe
   put(hanjaPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(HANJA)}</script><script>${src('kanaquiz.js')}</script><script>${src('kanasheet.js')}</script>`);
   put(katakanaPage({ ...C, grids: [kanaGrid(GOJUON, true), kanaGrid(DAKUTEN, true), kanaGrid(YOON, true, 'yoon')] }), `<script type="application/json" id="kq-data">${JSON.stringify(KATA_QUIZ)}</script><script>${src('kanaquiz.js')}</script>`);
   for (const x of messagePages({ ...C, playBtn })) put(x, `<script>${src('phrases.js')}</script>`);
+  put(timelinePage({ ...C, jaSay, pySay }), `<script type="application/json" id="kq-data">${JSON.stringify(HIST_QUIZ)}</script><script type="application/json" id="tl-data">${JSON.stringify(Object.values(HIST).map(([n, l]) => [n, l.map((x) => x.slice(0, 3))]))}</script><script>${src('timeline.js')}</script><script>${src('kanaquiz.js')}</script>`);
   put(cheonjamunPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(CJ_DATA)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script><script>${src('kanasheet.js')}</script>`);
   put(proverbsPage({ ...C, playBtn }), `<script type="application/json" id="kq-data">${JSON.stringify(PROVERB_QUIZ)}</script><script>${src('phrases.js')}</script><script>${src('kanaquiz.js')}</script>`);
   for (const l of ['ja', 'zh']) put(numTablePage(l, C), `<script type="application/json" id="kq-data">${JSON.stringify(numQuiz(l))}</script><script>${src('kanaquiz.js')}</script>`);
