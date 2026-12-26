@@ -64,6 +64,10 @@ jobs:
         run: node tools/check-links.mjs
         env:
           BASE_PATH: ""
+      - name: 새 도구 페이지 목록 — 지금 떠 있는 사이트맵과 비교 (색인 알림용)
+        run: node tools/indexnow.mjs diff dist
+        timeout-minutes: 3
+        continue-on-error: true
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
@@ -83,3 +87,7 @@ jobs:
         with:
           # 사이트가 260MB 남짓이라(음원·그림) 기본 10분 안에 파일 동기화가 안 끝날 때가 있다 — 2026-11-10 두 번 연달아 시간 초과
           timeout: 1800000
+      - name: 색인 알림 — IndexNow 네이버·빙
+        run: node tools/indexnow.mjs send
+        timeout-minutes: 4
+        continue-on-error: true
