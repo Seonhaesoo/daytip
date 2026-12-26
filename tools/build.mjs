@@ -244,7 +244,9 @@ const analytics = PROD ? `<script async src="https://www.googletagmanager.com/gt
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GTAG_ID}');</script>` : '';   /* 애드센스 코드는 2026-11-25 뺐다(승인 전이라 수익 0) - 다시 신청할 때 넣는다 */
 /* 2026-11-29 쿠팡 파트너스(다른 첩 사이트와 같은 다이나믹 배너 1019568, subId daytip) — 본문 끝에 한 번 + 조금 내리면 아래에서 올라오는 닫을 수 있는 띠(/js/cp-stick.js).
  * 화면을 가리는 팝업은 쓰지 않는다. 소개·문의·개인정보·404·관리 페이지와 테스트 주소 빌드에는 넣지 않는다 */
-const DYN_BANNER = `<aside class="cp-dyn"><p class="cp-h">쿠팡 추천 상품</p><div class="cp-dyn-slot"><script src="https://ads-partners.coupang.com/g.js"></script><script>(function(){var s=document.currentScript,w=Math.min(680,Math.max(280,(s.parentNode&&s.parentNode.clientWidth)||680));new PartnersCoupang.G({"id":1019568,"trackingCode":"AF3659962","subId":"daytipkr","template":"carousel","width":String(w),"height":"200"});})();</script></div><p class="cp-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></aside>`;
+/* 광고 차례(2026-12-26) — 한 번 들어올 때 쿠팡과 네이버 쇼핑 중 하나만. 네이버 차례면 쿠팡은 부르지 않고 nshop.js 가 첫 배너 자리에 한 칸 그린다. 시험: ?ad=n / ?ad=c */
+const AD_TURN = '<script>(function(w,d){var later=[],wait=[],turn=/[?&]ad=([nc])/.exec(location.search);w.__adN=turn?turn[1]===\'n\':Math.random()<.5;w.__cpLater=function(f){later.push(f)};w.__cpRun=function(){w.__adN=false;while(later.length)later.shift()()};function g(cb){if(w.PartnersCoupang)return cb();wait.push(cb);if(wait.length>1)return;var s=d.createElement(\'script\');s.src=\'https://ads-partners.coupang.com/g.js\';s.onload=function(){while(wait.length)wait.shift()()};d.head.appendChild(s)}w.__cpSlot=function(sub){var slot=d.currentScript.parentNode,box=slot.parentNode;function go(){box.style.display=\'\';g(function(){new w.PartnersCoupang.G({id:1019568,trackingCode:"AF3659962",subId:sub,template:"carousel",width:String(Math.min(680,Math.max(280,slot.clientWidth||680))),height:"200",container:slot})})}if(w.__adN){box.style.display=\'none\';later.push(go)}else go()}})(window,document)</script>';
+const DYN_BANNER = `<aside class="cp-dyn"><p class="cp-h">쿠팡 추천 상품</p><div class="cp-dyn-slot"><script>__cpSlot("daytipkr")</script></div><p class="cp-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></aside>`;
 const noCoupang = (p) => /^\/(about|contact|privacy-policy|admin)\/|^\/404\.html$/.test(p);
 const lifeCatObjs = LIFE_CATS.map((id) => catById.get(id)).filter((c) => c && postsByCat.get(c.id).length);
 
@@ -281,6 +283,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
 <style>${CSS}</style>
 ${extraHead}
 ${ads ? analytics : ''}
+${PROD && ads && !noCoupang(p) ? AD_TURN : ''}
 </head>
 <body>
 <header class="site-head"><div class="wrap">
@@ -298,7 +301,8 @@ ${PROD && ads && !noCoupang(p) ? DYN_BANNER : ''}
 </div></footer>
 ${js ? `<script>${STUDY_JS}</script>` : ''}
 ${extraFoot}
-${PROD && ads && !noCoupang(p) ? `<script src="${url('/js/cp-stick.js')}" data-sub="daytipkr" defer></script>` : ''}
+${PROD && ads && !noCoupang(p) ? `<script src="${url('/js/cp-stick.js')}" data-sub="daytipkr" defer></script>
+<script src="https://sajucheop.com/js/nshop.js" defer></script>` : ''}
 </body>
 </html>`;
 }
