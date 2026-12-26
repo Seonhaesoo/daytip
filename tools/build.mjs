@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import { LANGS, langOf, lessonDay, reviewRange, parseLesson, parseReview } from './lessons.mjs';
-import { COURSE27, lesson27 } from './course2027.mjs';
+import { COURSE27, lesson27, parse27 } from './course2027.mjs';
 import { checkLinks } from './check-links.mjs';
 import { TRAVEL_CAT, TRAVEL_PHRASES, TRAVEL_UPDATED, addSayButtons } from './travel-phrases.mjs';
 import { greetingsPage, WHEN } from './greetings.mjs';
@@ -160,7 +160,9 @@ const nextScheduled = (lang) => scheduled[lang].slice().sort((a, b) => (a.post.d
 const exampleByWord = new Map();
 for (const l of ['zh', 'ja']) for (const r of reviews[l]) for (const it of r.parsed.items) { const k = `${l}|${it.word}`; if (!exampleByWord.has(k) && it.example) exampleByWord.set(k, it); }
 const vocab = [];
-for (const l of ['zh', 'ja']) for (const x of lessons[l]) x.parsed.words.forEach((w, i) => vocab.push({ lang: l, day: x.day, slug: x.post.slug, title: text(x.post.title), index: w.index ?? i + 1, word: w.word, reading: w.reading, meaning: w.meaning, audio: w.audio && uploadExists(w.audio) ? w.audio : null, exampleAudio: w.exampleAudio && uploadExists(w.exampleAudio) ? w.exampleAudio : null, example: exampleByWord.get(`${l}|${w.word}`) || null }));
+for (const l of ['zh', 'ja']) for (const x of lessons[l]) x.parsed.words.forEach((w, i) => vocab.push({ lang: l, day: x.day, label: `${x.day}일차`, slug: x.post.slug, title: text(x.post.title), index: w.index ?? i + 1, word: w.word, reading: w.reading, meaning: w.meaning, audio: w.audio && uploadExists(w.audio) ? w.audio : null, exampleAudio: w.exampleAudio && uploadExists(w.exampleAudio) ? w.exampleAudio : null, example: exampleByWord.get(`${l}|${w.word}`) || null }));
+/* 2027 과정의 낱말 — 단어장에서는 예전 수업 뒤에 단계·편 순서로 선다(day 는 줄 세우기용 번호) */
+for (const p of posts) { const n = lesson27(p); if (!n) continue; parse27(p).forEach((w, i) => vocab.push({ lang: n.lang, day: 1000 + n.stage * 100 + n.no, label: `${n.stage}단계 ${n.no}편`, slug: p.slug, title: text(p.title), index: i + 1, word: w.word, reading: w.reading, meaning: w.meaning, audio: w.audio && uploadExists(w.audio) ? w.audio : null, exampleAudio: w.exampleAudio && uploadExists(w.exampleAudio) ? w.exampleAudio : null, example: w.example ? { example: w.example, translation: w.exampleKo } : null })); }
 /* 한 글자짜리 낱말의 녹음 — 가나표·병음표에서 "정말 그 소리" 인 것만 쓴다 */
 const recordings = { zh: new Map(), ja: new Map() };
 for (const v of vocab) if (v.audio && [...v.word].length === 1 && !recordings[v.lang].has(v.word)) recordings[v.lang].set(v.word, v);
@@ -539,6 +541,19 @@ for (const [slug, lang] of Object.entries(HUB_SLUGS)) if (!pages.some((p) => p.s
 /* ---------- 홈 ---------- */
 function todayCard(lang) {
   const L = LANGS[lang]; const x = latestLesson(lang); const nx = nextScheduled(lang);
+  /* 2027 과정이 시작되면 이 칸은 새 과정 글이 맡는다 */
+  const now = live27[lang][live27[lang].length - 1], C = COURSE27[lang], soon = soon27[lang][0];
+  const first = soon && !now ? `<p class="next">2027 과정 첫 수업은 ${fmtMD(soon.post.date)} 아침에 올라와요.</p>` : '';
+  if (now) {
+    const p = now.post, words = parse27(p), at = `${now.stage}단계 ${now.no}편`;
+    return `<div class="today card ${lang}">
+<p class="kicker">${langTag(lang)}<span>${p.date.slice(0, 10) === BUILD_DATE ? '오늘의 수업' : `최근 수업 · ${fmtMD(p.date)}`} · ${at}</span></p>
+<h2><a href="${url(`/${p.slug}/`)}">${p.title}</a></h2>
+<p class="key" lang="${C.html}">${words.map((w) => esc(w.word)).join(' · ')}<small lang="ko">${words.slice(0, 3).map((w) => esc(w.meaning)).join(' · ')}</small></p>
+<div class="acts"><a class="btn" href="${url(`/${p.slug}/`)}" data-continue="${attrJson(live27[lang].map((x) => [x.post.slug, `${x.stage}단계 ${x.no}편`]))}" data-base="${url('/')}">${at} 공부하기</a><a href="${url(C.path)}">단계표</a></div>
+${soon ? `<p class="next">다음 수업은 ${fmtMD(soon.post.date)} 아침에 올라와요.</p>` : ''}
+</div>`;
+  }
   if (!x) return `<div class="today card ${lang}"><p class="kicker">${langTag(lang)}</p><p class="empty">아직 공개된 수업이 없습니다.</p></div>`;
   const isToday = x.post.date.slice(0, 10) === BUILD_DATE;
   const words = x.parsed.words;
@@ -548,7 +563,7 @@ function todayCard(lang) {
 ${words.length ? `<p class="key" lang="${lang === 'zh' ? 'zh-Hans' : 'ja'}">${words.slice(0, 5).map((w) => esc(w.word)).join(' · ')}<small>${words.slice(0, 3).map((w) => `${w.reading && w.reading !== w.word ? esc(w.reading) + ' ' : ''}${esc(w.meaning.split(/\s*\(/)[0])}`).join(' · ')}</small></p>` : ''}
 ${x.parsed.allAudio && uploadExists(x.parsed.allAudio) ? `<audio controls preload="none" src="${url(x.parsed.allAudio)}" aria-label="${x.day}일차 전체 듣기"></audio>` : '<p class="note">이 수업은 글로만 되어 있습니다(소리 없음).</p>'}
 <div class="acts"><a class="btn" href="${url(`/${x.post.slug}/`)}" data-continue="${continueData(lang)}" data-base="${url('/')}">${x.day}일차 공부하기</a><a href="${url(L.hub)}">전체 목차</a></div>
-${nx ? `<p class="next">다음 수업 ${nx.day}일차는 ${fmtMD(nx.post.date)} 아침에 올라옵니다.</p>` : ''}
+${nx ? `<p class="next">다음 수업 ${nx.day}일차는 ${fmtMD(nx.post.date)} 아침에 올라옵니다.</p>` : first}
 </div>`;
 }
 {
@@ -616,12 +631,12 @@ ${langs.map((L) => `<h2 class="phr-lang" id="${L.lang}">${langTag(L.lang, L.name
 function renderVocab(only) {
   const list = only ? vocab.filter((v) => v.lang === only) : vocab;
   const groups = [];
-  for (const v of list) { let g = groups.find((x) => x.lang === v.lang && x.day === v.day); if (!g) { g = { lang: v.lang, day: v.day, slug: v.slug, title: v.title, items: [] }; groups.push(g); } g.items.push(v); }
+  for (const v of list) { let g = groups.find((x) => x.lang === v.lang && x.day === v.day); if (!g) { g = { lang: v.lang, day: v.day, label: v.label, slug: v.slug, title: v.title, items: [] }; groups.push(g); } g.items.push(v); }
   groups.sort((a, b) => a.lang.localeCompare(b.lang) || a.day - b.day);
-  const dayOptions = (lang) => groups.filter((g) => g.lang === lang).map((g) => `<option value="${lang}:${g.day}">${LANGS[lang].name} ${g.day}일차</option>`).join('');
+  const dayOptions = (lang) => groups.filter((g) => g.lang === lang).map((g) => `<option value="${lang}:${g.day}">${LANGS[lang].name} ${g.label}</option>`).join('');
   const item = (v) => {
     const hasEx = v.example && v.example.example;
-    return `<li class="v" data-q="${esc(`${v.word} ${v.reading} ${v.meaning} ${hasEx ? v.example.example + ' ' + v.example.translation : ''}`)}"><span><span class="w" lang="${v.lang === 'zh' ? 'zh-Hans' : 'ja'}">${esc(v.word)}</span>${v.reading && v.reading !== v.word ? `<span class="r">${esc(v.reading)}</span>` : ''}</span>${v.audio || v.exampleAudio ? `<span class="acts">${v.audio ? playBtn(v.audio, '낱말') : ''}${v.exampleAudio ? playBtn(v.exampleAudio, '예문') : ''}</span>` : ''}<span class="m">${esc(v.meaning)}</span>${hasEx ? `<span class="ex"><b lang="${v.lang === 'zh' ? 'zh-Hans' : 'ja'}">${esc(v.example.example)}</b><br>${esc(v.example.translation)}</span>` : ''}<span class="from">${LANGS[v.lang].name} <a href="${url(`/${v.slug}/`)}">${v.day}일차</a></span></li>`;
+    return `<li class="v" data-q="${esc(`${v.word} ${v.reading} ${v.meaning} ${hasEx ? v.example.example + ' ' + v.example.translation : ''}`)}"><span><span class="w" lang="${v.lang === 'zh' ? 'zh-Hans' : 'ja'}">${esc(v.word)}</span>${v.reading && v.reading !== v.word ? `<span class="r">${esc(v.reading)}</span>` : ''}</span>${v.audio || v.exampleAudio ? `<span class="acts">${v.audio ? playBtn(v.audio, '낱말') : ''}${v.exampleAudio ? playBtn(v.exampleAudio, '예문') : ''}</span>` : ''}<span class="m">${esc(v.meaning)}</span>${hasEx ? `<span class="ex"><b lang="${v.lang === 'zh' ? 'zh-Hans' : 'ja'}">${esc(v.example.example)}</b><br>${esc(v.example.translation)}</span>` : ''}<span class="from">${LANGS[v.lang].name} <a href="${url(`/${v.slug}/`)}">${v.label}</a></span></li>`;
   };
   const path_ = only ? `/vocabulary/${only === 'zh' ? 'chinese' : 'japanese'}/` : '/vocabulary/';
   const title = only ? `${LANGS[only].name} 단어장` : '단어장';
@@ -633,7 +648,7 @@ function renderVocab(only) {
 <div class="row2">${only ? `<input type="hidden" name="lang" value="${only}"><a class="btn ghost sm" href="${url('/vocabulary/')}" style="justify-self:start">전체 단어장</a>` : `<select name="lang" aria-label="언어"><option value="">중국어·일본어 모두</option><option value="zh">중국어</option><option value="ja">일본어</option></select>`}<select name="day" aria-label="일차"><option value="">모든 일차</option>${['zh', 'ja'].filter((l) => !only || l === only).map((l) => `<optgroup label="${LANGS[l].name}" data-l="${l}">${dayOptions(l)}</optgroup>`).join('')}</select><button type="button" data-reset>지우기</button></div>
 <p class="stat"><span class="vcount">${list.length}</span>개 표시 · 녹음 <span class="play" style="pointer-events:none">낱말</span> 단추를 누르면 바로 재생됩니다</p></form>
 ${!only ? `<nav class="vtoc" aria-label="언어별"><a href="${url('/vocabulary/chinese/')}">중국어만 ${vocab.filter((v) => v.lang === 'zh').length}개</a><a href="${url('/vocabulary/japanese/')}">일본어만 ${vocab.filter((v) => v.lang === 'ja').length}개</a></nav>` : ''}
-${groups.map((g) => `<section class="vday" data-l="${g.lang}" data-d="${g.day}" id="${g.lang}-${g.day}"><h2>${langTag(g.lang, `${LANGS[g.lang].name} ${g.day}일차`)}<a href="${url(`/${g.slug}/`)}">${esc(g.title)}</a></h2><ul class="vlist">${g.items.map(item).join('')}</ul></section>`).join('')}
+${groups.map((g) => `<section class="vday" data-l="${g.lang}" data-d="${g.day}" id="${g.lang}-${g.day}"><h2>${langTag(g.lang, `${LANGS[g.lang].name} ${g.label}`)}<a href="${url(`/${g.slug}/`)}">${esc(g.title)}</a></h2><ul class="vlist">${g.items.map(item).join('')}</ul></section>`).join('')}
 <p class="vempty" hidden>맞는 낱말이 없습니다. 다른 말로 찾아보세요.</p>
 </article>`;
   const description = `${title} — 데이팁 ${only ? LANGS[only].name : '중국어·일본어'} 수업 낱말 ${list.length}개. 읽기·뜻·예문과 원어민 녹음.`;
@@ -776,7 +791,7 @@ const FINALS = [['a', '妈', 'mā'], ['o', '我', 'wǒ'], ['e', '喝', 'hē'], [
 function pyCell(sym, hanzi, py, extraTop = '') {
   const rec = recordings.zh.get(hanzi);
   const inner = `${extraTop}<span class="s">${sym}</span><span class="h" lang="zh-Hans">${hanzi}</span><small>${py}${rec ? ` · ${rec.day}일차 녹음` : ' · 기계 음성'}</small>`;
-  if (rec) return `<a class="py rec" href="${url(rec.audio)}" data-src="${url(rec.audio)}" title="${esc(`${rec.day}일차 수업 녹음 (${rec.word} ${rec.reading})`)}">${inner}</a>`;
+  if (rec) return `<a class="py rec" href="${url(rec.audio)}" data-src="${url(rec.audio)}" title="${esc(`${rec.label} 수업 녹음 (${rec.word} ${rec.reading})`)}">${inner}</a>`;
   return `<button type="button" class="py" data-say="${hanzi}" data-lang="zh-CN" title="기계 음성">${inner}</button>`;
 }
 {

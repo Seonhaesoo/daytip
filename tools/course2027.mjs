@@ -1,3 +1,4 @@
+import { decode } from './lessons.mjs';
 /* 2027 단계별 과정 — /chinese-2027/ · /japanese-2027/ 목차와 분류(data/categories.json 30~36, 40~46)가 함께 쓰는 자료.
  * 새 수업 글: categories 에 그 단계 분류 id, slug 는 chinese-2027-<단계>-<번호>-… (japanese-2027-…). 예: chinese-2027-1-01-four-tones
  * 그러면 목차의 그 자리에 저절로 링크가 붙고, 예약 글이면 공개 날짜가 보인다. 2026 과정(분류 24·25, N일차)과는 섞이지 않는다. */
@@ -35,4 +36,16 @@ export function lesson27(post) {
   if (!m) return null;
   const lang = m[1] === 'chinese' ? 'zh' : 'ja', stage = +m[2], no = +m[3];
   return post.categories.includes(COURSE27[lang].stages[stage - 1].cat) ? { lang, stage, no } : null;
+}
+/* 글 본문의 낱말 카드(.c27-i) → 단어장·홈에 쓸 낱말. 꼴은 집 서버 app/study/course27.py 의 site_html 이 만든다 */
+export function parse27(post) {
+  const plain = (h) => decode(String(h || '').replace(/<[^>]+>/g, '')).trim();
+  const rel = (u) => u && decodeURIComponent(decode(u).replace(/^https?:\/\/daytip\.kr/, '').split('?')[0]);
+  return String(post.content).split('<div class="c27-i">').slice(1).map((x) => {
+    const [card, ex = ''] = x.split('</div><h2>')[0].split('<div class="ex">');
+    const get = (h, cls) => plain((h.match(new RegExp(`<p class="${cls}"[^>]*>([\\s\\S]*?)</p>`)) || [])[1]);
+    const src = (h) => rel((h.match(/data-src="([^"]+)"/) || [])[1]);
+    const word = get(card, 'w');
+    return { word, reading: get(card, 'rd') || word, meaning: get(card, 'ko'), audio: src(card), example: plain((ex.match(/<p>([\s\S]*?)<\/p>/) || [])[1]), exampleKo: get(ex, 'ko'), exampleAudio: src(ex) };
+  }).filter((w) => w.word);
 }
