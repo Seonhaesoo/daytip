@@ -95,6 +95,86 @@
   });
   apply();
 
+  /* ---------- 오늘의 복습 (단어장) ----------
+   * 낱말 목록은 이 페이지의 .v 에서 읽는다. 기록: { "zh|你好": [단계, 다시 볼 날] } — 단계 0 은 몰랐던 낱말, 이 기기에만 저장 */
+  var rv = document.querySelector('.rv');
+  if (rv) {
+    var RKEY = 'daytip.review.v1', GAP = [0, 1, 3, 7, 14, 30], SIZE = 10, rin = rv.querySelector('.rv-in'), home = rin.innerHTML;
+    var rec = {}; try { rec = JSON.parse(localStorage.getItem(RKEY) || '{}') || {}; } catch (e) { /* 저장 불가 */ }
+    var dayNo = function () { var d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+    var words = { zh: [], ja: [] }, seen = {};
+    document.querySelectorAll('.vday').forEach(function (sec) {
+      var l = sec.getAttribute('data-l'), a = sec.querySelector('h2 a'), slug = a ? a.getAttribute('href').replace(/\/$/, '').split('/').pop() : '';
+      sec.querySelectorAll('.v').forEach(function (li) {
+        var k = l + '|' + li.querySelector('.w').textContent;
+        if (!seen[k]) { seen[k] = 1; words[l].push({ k: k, li: li, slug: slug, l: l }); }
+      });
+    });
+    /* 몰랐던 낱말 → 다시 볼 날이 된 낱말 → 새 낱말(공부했어요 표시한 수업 먼저) → 나머지 */
+    var pick = function (l) {
+      var t = dayNo();
+      var rank = function (w) { var r = rec[w.k]; return !r ? (done[w.slug] ? 2 : 3) : !r[0] ? 0 : r[1] <= t ? 1 : 4; };
+      return words[l].map(function (w, i) { return { w: w, r: rank(w), d: (rec[w.k] || [0, 0])[1], i: i }; })
+        .sort(function (a, b) { return a.r - b.r || a.d - b.d || a.i - b.i; }).slice(0, SIZE).map(function (x) { return x.w; });
+    };
+    var mk = function (tag, cls, txt) { var x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
+    var btn = function (txt, cls, fn) { var b = mk('button', 'btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
+    var showHome = function () {
+      rin.innerHTML = home;
+      var miss = { zh: 0, ja: 0 };
+      Object.keys(rec).forEach(function (k) { if (seen[k] && !rec[k][0]) miss[k.slice(0, 2)]++; });
+      rin.querySelectorAll('[data-rv]').forEach(function (b) {
+        var l = b.getAttribute('data-rv');
+        if (miss[l]) b.appendChild(mk('small', '', '몰랐던 낱말 ' + miss[l] + '개'));
+        b.addEventListener('click', function () { start(pick(l), l); });
+      });
+    };
+    var start = function (list, l) {
+      var i = 0, missed = [];
+      var ask = function () {
+        stop();
+        if (i >= list.length) { end(); return; }
+        var w = list[i], word = w.li.querySelector('.w').cloneNode(true);
+        rin.textContent = '';
+        rin.appendChild(mk('p', 'rv-c', (i + 1) + ' / ' + list.length));
+        word.className = 'rv-w'; rin.appendChild(word);
+        var open = btn('뜻 보기', 'ghost', function () {
+          var back = mk('div', 'rv-a'), r = w.li.querySelector('.r'), acts = w.li.querySelector('.acts');
+          if (r) back.appendChild(mk('p', 'rv-r', r.textContent));
+          back.appendChild(mk('p', 'rv-m', w.li.querySelector('.m').textContent));
+          if (acts) { acts = acts.cloneNode(true); acts.querySelectorAll('.playing').forEach(function (x) { x.classList.remove('playing'); }); back.appendChild(acts); }
+          var row = mk('p', 'rv-b'), yes = btn('알아요', '', function () { mark(w, true); });
+          row.appendChild(btn('몰라요', 'ghost', function () { mark(w, false); })); row.appendChild(yes);
+          open.parentNode.replaceWith(back, row); yes.focus({ preventScroll: true });
+        });
+        var p = mk('p', 'rv-b'); p.appendChild(open); rin.appendChild(p); open.focus({ preventScroll: true });
+      };
+      var mark = function (w, ok) {
+        var b = ok ? Math.min(((rec[w.k] || [0])[0] || 0) + 1, GAP.length - 1) : 0;
+        rec[w.k] = [b, dayNo() + GAP[b]];
+        try { localStorage.setItem(RKEY, JSON.stringify(rec)); } catch (e) { /* 저장 불가 — 이번 복습은 그대로 된다 */ }
+        if (!ok) missed.push(w);
+        i++; ask();
+      };
+      var end = function () {
+        rin.textContent = '';
+        rin.appendChild(mk('p', 'rv-m', missed.length ? list.length + '개 중 ' + (list.length - missed.length) + '개를 알았습니다.' : list.length + '개를 모두 알았습니다.'));
+        if (missed.length) {
+          var ul = mk('ul', 'rv-l');
+          missed.forEach(function (w) { var li = mk('li'), x = w.li.querySelector('.w').cloneNode(true); x.className = ''; li.appendChild(x); li.appendChild(mk('span', '', w.li.querySelector('.m').textContent)); ul.appendChild(li); });
+          rin.appendChild(ul);
+        }
+        var row = mk('p', 'rv-b');
+        if (missed.length) row.appendChild(btn('몰랐던 ' + missed.length + '개 다시 보기', '', function () { start(missed, l); }));
+        row.appendChild(btn('10개 더', missed.length ? 'ghost' : '', function () { start(pick(l), l); }));
+        row.appendChild(btn('그만하기', 'ghost', showHome));
+        rin.appendChild(row); row.firstChild.focus({ preventScroll: true });
+      };
+      ask();
+    };
+    showHome();
+  }
+
   /* ---------- 단어장 찾기 ---------- */
   var f = document.querySelector('.vfilter');
   if (f) {
