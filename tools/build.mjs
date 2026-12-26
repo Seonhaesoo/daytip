@@ -29,6 +29,7 @@ import { holidaysPage } from './holidays-page.mjs';
 import { kanaList, kanaQuizPage, kanaPracticePage } from './kana-tools-page.mjs';
 import { wordsPage } from './words-page.mjs';
 import { introPage } from './intro-page.mjs';
+import { hanjaPage, HANJA } from './hanja-page.mjs';
 import { examPage } from './exam-page.mjs';
 import { jverbPage } from './jverb-page.mjs';
 import { TOOLS, toolGrid } from './tools-list.mjs';
@@ -883,6 +884,7 @@ ${soundLessons.length ? `<h2>발음 수업</h2><ul class="chart-links">${soundLe
   put(wordsPage('zh', C), `<script>${src('phrases.js')}</script>`);
   put(jverbPage(C), `<script>${src('kanakey.js')}</script><script>${src('jverb.js')}</script><script>${src('jverb-ui.js')}</script>`);
   put(introPage(C), ['kanakey', 'numbers', 'kanaread', 'jname', 'cname', 'intro', 'intro-ui'].map((n) => `<script>${src(`${n}.js`)}</script>`).join(''));
+  put(hanjaPage(C), `<script type="application/json" id="kq-data">${JSON.stringify(HANJA)}</script><script>${src('kanaquiz.js')}</script><script>${src('kanasheet.js')}</script>`);
   put(holidaysPage({ ...C, today: BUILD_DATE }));
   put(examPage({ ...C, today: BUILD_DATE }));
   const all = kanaList([['base', GOJUON], ['daku', DAKUTEN], ['yoon', YOON]]);

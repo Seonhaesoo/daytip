@@ -110,3 +110,12 @@ body:has(.ks) main,body:has(.ks) main .wrap{margin:0;padding:0;max-width:none}
 .it-ex{display:grid;gap:4px 20px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}.it-ex p{margin:0;line-height:1.8}.it-ex p:first-child{font-weight:700}.it-ex p+p{font-size:14px;color:var(--dim);line-height:2.1}
 @media(min-width:640px){.it-ex{grid-template-columns:1fr 1fr}}
 .w,.g{line-break:strict}
+.hz h2{font-size:20px;margin:30px 0 12px;scroll-margin-top:96px}
+.hz-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.hz-g li{padding:8px 4px 10px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;line-height:1.4}
+.hz-g b{display:block;font-weight:400;font-size:40px;line-height:1.35}.hz-g span{font-size:14px}
+.hz-g b,.hz .ks-r b,.hz .kq-q:not(.ko),.hz .kq-a .big,.hz .kq-w b{font-family:"Batang","Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif}
+@media print{.hz>*:not(.ks),.hz .ks>*:not(#ks-out){display:none!important}}
+/* 한자 연습장 첫 칸: 훈음이 길어 글자와 겹치지 않게 아래 한 줄로 */
+.hz .ks-r .m b{font-size:5.6cqw;transform:translateY(-1cqw)}.hz .ks-page.small .ks-r .m b{font-size:3.7cqw;transform:translateY(-.8cqw)}
+.hz .ks-r small{left:0;right:0;top:auto;bottom:.4cqw;text-align:center;white-space:nowrap;font-size:1.7cqw;letter-spacing:-.03em;color:#333}.hz .ks-page.small .ks-r small{font-size:1.25cqw}
