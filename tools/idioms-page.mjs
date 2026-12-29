@@ -1,5 +1,5 @@
 /* 사자성어 모음 (/idioms/) — 자료는 idioms.mjs, 찾기는 src/phrases.js, 퀴즈는 src/kanaquiz.js */
-import { IDIOMS, SAME } from './idioms.mjs';
+import { IDIOMS, SAME, STORIES } from './idioms.mjs';
 export const IDIOM_QUIZ = IDIOMS.flatMap(([k, , l]) => l.map(([w, h, m]) => [w, '', m, k, SAME.findIndex((s) => s.includes(w)) + 1]));
 const seg = (name, label, opts) => `<fieldset class="kq-set"><legend>${label}</legend><div class="seg" role="group">${opts.map(([v, t], i) => `<button type="button" data-o="${name}" data-v="${v}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div></fieldset>`;
 export function idiomsPage({ url, abs, esc, publisher }) {
@@ -10,9 +10,10 @@ export function idiomsPage({ url, abs, esc, publisher }) {
   const body = `<article class="phrs idm"><p class="crumb"><a href="${url('/')}">홈</a><span>›</span><a href="${url('/tools/')}">도구</a><span>›</span>사자성어</p><h1 class="title">사자성어 모음 ${n}개</h1>
 <p class="lead">말이 떠오르지 않으면 뜻으로 찾아보세요.</p>
 <div class="ph-find"><input id="ph-q" type="search" placeholder="예: 친구, 노력, 새옹지마" aria-label="사자성어나 뜻으로 찾기" autocomplete="off"></div>
-<nav class="ph-nav" aria-label="바로 가기">${IDIOMS.map(([k, t]) => `<a href="#${k}">${t}</a>`).join('')}<a href="#quiz">퀴즈</a></nav>
+<nav class="ph-nav" aria-label="바로 가기">${IDIOMS.map(([k, t]) => `<a href="#${k}">${t}</a>`).join('')}<a href="#story">옛이야기</a><a href="#quiz">퀴즈</a></nav>
 <p id="ph-none" class="note" hidden>찾는 말이 없어요. 짧게 줄여서 다시 넣어 보세요.</p>
 ${IDIOMS.map(([k, t, l]) => `<section id="${k}"><h2>${t}</h2><ul class="idm-l">${l.map(([w, h, m]) => `<li data-q="${esc((w + h + m + t).replace(/\s/g, ''))}"><b>${w}</b><span lang="ko">${h}</span><p>${esc(m)}</p></li>`).join('')}</ul></section>`).join('\n')}
+<section id="story"><h2>많이 찾는 말의 옛이야기</h2><ul class="idm-l idm-s">${STORIES.map(([w, from, t]) => { const [, h, m] = pick(w); return `<li data-q="${esc((w + h + m + t).replace(/\s/g, ''))}"><b>${w}</b><span lang="ko">${h}</span><p class="idm-m">${esc(m)}</p><p>${esc(t)}</p><small>${esc(from)}</small></li>`; }).join('')}</ul></section>
 <h2 id="when">이럴 때 쓰세요</h2><dl class="idm-w">${by.map(([t, l]) => `<dt>${t}</dt><dd>${l.map((w) => `${pick(w)[0]}(${pick(w)[1]})`).join(', ')}</dd>`).join('')}</dl>
 <h2 id="quiz">사자성어 퀴즈</h2>
 <div class="card kq-box" id="kq"><div class="kq-start">${seg('set', '묶음', [['all', '전부'], ...IDIOMS.map(([k, t]) => [k, t])])}${seg('dir', '방식', [['pick', '뜻 보고 맞히기'], ['read', '말 보고 뜻']])}${seg('n', '문제 수', [['10', '10개'], ['20', '20개'], ['999', '전부']])}<button type="button" class="btn kq-go">시작하기</button></div>

@@ -2,7 +2,7 @@
  * 목록은 손으로 고른다: [슬러그, 짧은 이름, 한 줄 설명]. 새 글은 내용을 보고 여기에 한 줄 더한다(빠진 글은 빌드가 알려 준다).
  * 공개 전인 글은 적어 두어도 공개될 때까지 나오지 않는다. */
 export const TRAVEL_CAT = 29;
-export const TRAVEL_UPDATED = '2026-12-26T17:30:00';   /* 목록이나 설명을 고친 날 */
+export const TRAVEL_UPDATED = '2026-12-29T18:40:00';   /* 목록이나 설명을 고친 날 */
 export const TRAVEL_PHRASES = [
   { lang: 'ja', name: '일본어', groups: [
     ['공항에서 시내로', [
@@ -15,6 +15,7 @@ export const TRAVEL_PHRASES = [
       ['japanese-taxi-basic-phrases', '택시 타기', '목적지 말하기부터 영수증까지'],
       ['japan-station-sign-kanji-guide', '역 안내판 읽기', '환승·승강장·출구 표기와 길 묻는 말'],
       ['japan-signboard-reading-station-guide', '간판과 안내판', '노선색부터 보는 순서, 가게에서 쓸 말'],
+      ['japanese-warning-signs-travel-phrases', '주의 안내문 읽기', '출입금지·촬영금지·우선석 표지'],
       ['japan-station-winter-announcements-japanese', '역 안내방송', '지연·운행 중단·미끄럼 주의 알아듣기'],
     ]],
     ['숙소', [
@@ -25,6 +26,7 @@ export const TRAVEL_PHRASES = [
     ['식당', [
       ['japan-restaurant-seating-japanese', '식당 들어가서 주문까지', '몇 명인지 말하고 메뉴 부탁하기'],
       ['japan-restaurant-payment-japanese-phrases', '식당 계산', '따로 내기, 카드 되는지 묻기'],
+      ['japan-menu-japanese-phrases', '메뉴판 읽기', '한자·가타카나 메뉴, 짚어서 주문하기'],
       ['izakaya-order-japanese-phrases', '이자카야 주문', '카운터석, 첫 잔, 한 잔 더'],
     ]],
     ['쇼핑', [
