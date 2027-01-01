@@ -319,6 +319,7 @@ function shell({ path: p, title, description, body, type = 'website', image, jso
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(description)}">
+<meta name="google-adsense-account" content="ca-pub-9924140539322407">
 ${robots ? `<meta name="robots" content="${robots}">` : noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">'}
 ${googleNoindex && !noindex && !robots ? '<meta name="googlebot" content="noindex, follow">\n' : ''}${site.naverVerification ? `<meta name="naver-site-verification" content="${esc(site.naverVerification)}">\n` : ''}<link rel="canonical" href="${abs(p)}">
 <link rel="icon" href="${url(site.icon32)}" sizes="32x32">
@@ -950,7 +951,8 @@ ${soundLessons.length ? `<h2>발음 수업</h2><ul class="chart-links">${soundLe
 /* ---------- 404, robots, ads.txt, 사이트맵, RSS ---------- */
 write('/404.html', shell({ path: '/404.html', title: '페이지를 찾을 수 없습니다', description: '주소가 바뀌었거나 없는 페이지입니다.', noindex: true, body: `<div class="notfound"><h1>페이지를 찾을 수 없습니다</h1><p>주소가 바뀌었거나 없는 페이지입니다. <a href="${url('/')}">홈으로</a> 가거나 아래에서 찾아보세요.</p><p>${NAV.map(([href, label]) => `<a href="${url(href)}">${label}</a>`).join(' · ')}</p></div>` }));
 write('/robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${abs('/sitemap.xml')}\n`);
-write('/ads.txt', 'google.com, pub-1562244199345682, DIRECT, f08c47fec0942fa0\n');
+/* 사이트 모음의 애드센스 계정(pub-9924…)에서 심사를 받는다. 1562… 는 워드프레스 때 것 (2027-01-02) */
+write('/ads.txt', 'google.com, pub-9924140539322407, DIRECT, f08c47fec0942fa0\ngoogle.com, pub-1562244199345682, DIRECT, f08c47fec0942fa0\n');
 const sm = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap.map((u) => `<url><loc>${abs(u.loc)}</loc>${u.lastmod ? `<lastmod>${iso(u.lastmod)}</lastmod>` : ''}<priority>${u.priority}</priority></url>`).join('\n')}\n</urlset>\n`;
 write('/sitemap.xml', sm);
 write('/sitemaps.xml', sm);   /* 워드프레스 robots.txt 가 가리키던 이름 */
