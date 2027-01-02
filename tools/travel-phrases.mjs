@@ -28,6 +28,8 @@ export const TRAVEL_PHRASES = [
       ['japan-restaurant-payment-japanese-phrases', '식당 계산', '따로 내기, 카드 되는지 묻기'],
       ['japan-menu-japanese-phrases', '메뉴판 읽기', '한자·가타카나 메뉴, 짚어서 주문하기'],
       ['izakaya-order-japanese-phrases', '이자카야 주문', '카운터석, 첫 잔, 한 잔 더'],
+      ['izakaya-drink-order-japanese-phrases', '이자카야 술 주문', '인원 말하기, 오토시, 계산'],
+      ['daijoubu-meaning-yes-or-no', '다이조부 뜻', '봉투 질문에 쓰면 사양하는 말'],
     ]],
     ['쇼핑', [
       ['japan-convenience-store-counter-japanese', '편의점 계산대', '데울지, 봉투 쓸지 묻는 말에 답하기'],
@@ -58,6 +60,7 @@ export const TRAVEL_PHRASES = [
     ['쇼핑·결제', [
       ['china-clothing-size-165-88a-conversion', '옷 사이즈', '165/88A 읽는 법, 입어 보고 고르기'],
       ['alipay-chinese-menu-payment-screen', '알리페이 결제 화면', '스캔·결제 코드·잔액 메뉴 뜻'],
+      ['wechat-pay-payment-failed-chinese', '위챗페이 결제 실패', '交易失败 뜻, 다시 스캔, 환불'],
     ]],
   ] },
 ];
